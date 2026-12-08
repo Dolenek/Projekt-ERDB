@@ -33,8 +33,10 @@ folder, then its parent directories; absolute paths are used directly.
    not trigger another solve or submission.
 5. The best canonical candidate must pass the score and margin thresholds,
    provider validation and the automatic-answer setting before it can be sent.
-6. Sending uses the shared lane, rechecks the active challenge and cancellation
-   before Enter, and makes one submission without retries.
+6. Sending takes the Discord composer as soon as it is available, even when
+   regular commands are paused by the [Christmas chimney](christmas-chimney.md).
+   It rechecks the active challenge and cancellation before Enter and makes one
+   submission without retries.
 7. An uncertain result, unavailable image or error leaves manual resolution
    active. Desktop alerts and ten-second reminders continue while waiting. Guard
    solving stays in the background by default; settings can opt into selecting

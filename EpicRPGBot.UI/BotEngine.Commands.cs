@@ -55,12 +55,18 @@ namespace EpicRPGBot.UI
 
         private async Task RespectMinimumCommandGapAsync()
         {
+            await WaitForMinimumCommandGapAsync(_stopCancellation.Token);
+            await _commandPause.WaitAsync(_stopCancellation.Token);
+        }
+
+        private async Task WaitForMinimumCommandGapAsync(CancellationToken cancellationToken)
+        {
             var elapsed = DateTime.UtcNow - _lastCommandSentUtc;
             if (elapsed < TimeSpan.FromMilliseconds(GlobalCommandGapMs))
             {
                 await SafeDelay(
                     (int)Math.Ceiling((TimeSpan.FromMilliseconds(GlobalCommandGapMs) - elapsed).TotalMilliseconds),
-                    _stopCancellation.Token);
+                    cancellationToken);
             }
         }
 
@@ -104,6 +110,9 @@ namespace EpicRPGBot.UI
             await _sendGate.WaitAsync();
             _sendGate.Release();
         }
+
+        internal Task WaitForCommandPauseAsync(CancellationToken cancellationToken) =>
+            _commandPause.WaitAsync(cancellationToken);
 
         private async Task<bool> SendConfirmedCommandWithGlobalCooldownAsync(
             string text,
@@ -177,6 +186,10 @@ namespace EpicRPGBot.UI
                     return new ConfirmedCommandSendResult(null, null, 0);
                 }
 
+                var isChimneyCommand = string.Equals(text, ChristmasChimneyReplyParser.Command, StringComparison.OrdinalIgnoreCase);
+                if (isChimneyCommand && _chimneySendPending && !CanSendScheduledChristmasChimney())
+                    return new ConfirmedCommandSendResult(null, null, 0);
+
                 ConfirmedCommandSendResult result;
                 _activeConfirmedCommand = text;
                 try
@@ -186,6 +199,8 @@ namespace EpicRPGBot.UI
                         snapshot =>
                         {
                             _lastCommandSentUtc = DateTime.UtcNow;
+                            if (isChimneyCommand)
+                                RegisterChristmasChimneyVisit(snapshot);
                             onOutgoingRegistered?.Invoke(snapshot);
                             onOutgoingSnapshotRegistered?.Invoke(snapshot);
                         },

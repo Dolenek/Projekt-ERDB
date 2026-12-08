@@ -41,6 +41,7 @@ namespace EpicRPGBot.UI.Services
         private readonly DispatcherTimer _workTimer;
         private readonly DispatcherTimer _farmTimer;
         private readonly DispatcherTimer _lootboxTimer;
+        private readonly DispatcherTimer _christmasChimneyTimer;
         private readonly List<PendingCommand> _pendingCommands = new List<PendingCommand>();
 
         private DateTime? _dailyDueUtc;
@@ -52,6 +53,7 @@ namespace EpicRPGBot.UI.Services
         private DateTime? _workDueUtc;
         private DateTime? _farmDueUtc;
         private DateTime? _lootboxDueUtc;
+        private DateTime? _christmasChimneyDueUtc;
         private TimeSpan? _pausedDailyDelay;
         private TimeSpan? _pausedWeeklyDelay;
         private TimeSpan? _pausedCardHandDelay;
@@ -61,6 +63,7 @@ namespace EpicRPGBot.UI.Services
         private TimeSpan? _pausedWorkDelay;
         private TimeSpan? _pausedFarmDelay;
         private TimeSpan? _pausedLootboxDelay;
+        private TimeSpan? _pausedChristmasChimneyDelay;
 
         public TrackedCommandScheduler(bool farmEnabled, int huntCooldown, int adventureCooldown, int trainingCooldown, int workCooldown, int farmCooldown, int lootboxCooldown, Func<TrackedCommandKind, Task> onTimerElapsed)
             : this(farmEnabled, true, huntCooldown, adventureCooldown, trainingCooldown, workCooldown, farmCooldown, lootboxCooldown, onTimerElapsed)
@@ -88,6 +91,8 @@ namespace EpicRPGBot.UI.Services
             _workTimer = CreateCommandTimer(workCooldown, () => onTimerElapsed(TrackedCommandKind.Work));
             _farmTimer = CreateCommandTimer(farmCooldown, () => onTimerElapsed(TrackedCommandKind.Farm));
             _lootboxTimer = CreateCommandTimer(lootboxCooldown, () => onTimerElapsed(TrackedCommandKind.Lootbox));
+            _christmasChimneyTimer = CreateCommandTimer(GetBaseCooldownMs(TrackedCommandKind.ChristmasChimney),
+                () => onTimerElapsed(TrackedCommandKind.ChristmasChimney));
         }
 
         public void RegisterPending(TrackedCommandKind kind)
@@ -121,6 +126,12 @@ namespace EpicRPGBot.UI.Services
             SetDueUtc(kind, DateTime.UtcNow + actualDelay);
         }
 
+        internal bool IsScheduled(TrackedCommandKind kind) =>
+            GetTimer(kind).IsEnabled || GetPausedDelay(kind).HasValue;
+
+        internal void ScheduleBaseCooldown(TrackedCommandKind kind, bool isRunning) =>
+            Schedule(kind, TimeSpan.FromMilliseconds(GetBaseCooldownMs(kind)), isRunning);
+
         public void StopAll()
         {
             Stop(TrackedCommandKind.Daily);
@@ -132,6 +143,7 @@ namespace EpicRPGBot.UI.Services
             Stop(TrackedCommandKind.Work);
             Stop(TrackedCommandKind.Farm);
             Stop(TrackedCommandKind.Lootbox);
+            Stop(TrackedCommandKind.ChristmasChimney);
         }
 
         public void ClearPending()
@@ -150,6 +162,7 @@ namespace EpicRPGBot.UI.Services
             Pause(TrackedCommandKind.Work);
             Pause(TrackedCommandKind.Farm);
             Pause(TrackedCommandKind.Lootbox);
+            Pause(TrackedCommandKind.ChristmasChimney);
         }
 
         public void ResumeAll(bool isRunning)
@@ -163,6 +176,7 @@ namespace EpicRPGBot.UI.Services
             Resume(TrackedCommandKind.Work, isRunning);
             Resume(TrackedCommandKind.Farm, isRunning);
             Resume(TrackedCommandKind.Lootbox, isRunning);
+            Resume(TrackedCommandKind.ChristmasChimney, isRunning);
         }
 
         public void HandleResponse(Models.DiscordMessageSnapshot snapshot, bool isRunning)
@@ -180,13 +194,18 @@ namespace EpicRPGBot.UI.Services
             }
 
             _pendingCommands.Remove(pending);
-            if (TryParseWaitAtLeast(message, out var retryDelay))
+            if (!TryScheduleReportedCooldown(pending.Kind, message, isRunning))
             {
-                Schedule(pending.Kind, retryDelay + TimeSpan.FromMilliseconds(RetryBufferMs), isRunning);
-                return;
+                ScheduleBaseCooldown(pending.Kind, isRunning);
             }
+        }
 
-            Schedule(pending.Kind, TimeSpan.FromMilliseconds(GetBaseCooldownMs(pending.Kind)), isRunning);
+        internal bool TryScheduleReportedCooldown(TrackedCommandKind kind, string message, bool isRunning)
+        {
+            if (!TryParseWaitAtLeast(message, out var retryDelay)) return false;
+
+            Schedule(kind, retryDelay + TimeSpan.FromMilliseconds(RetryBufferMs), isRunning);
+            return true;
         }
 
         public void SetCardHandEnabled(bool enabled, bool isRunning)
@@ -243,7 +262,7 @@ namespace EpicRPGBot.UI.Services
             return null;
         }
 
-        private void Stop(TrackedCommandKind kind)
+        internal void Stop(TrackedCommandKind kind)
         {
             GetTimer(kind).Stop();
             SetDueUtc(kind, null);

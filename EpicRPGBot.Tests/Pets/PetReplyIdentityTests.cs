@@ -19,11 +19,11 @@ public sealed class PetReplyIdentityTests
 
     [Fact]
     public void MissingMetadataCanUseLeadingDiscordHeader() =>
-        Assert.True(PetReplyIdentity.IsEpic(new DiscordMessageSnapshot("1", "EPIC RPG\nAPP\n11:02\nfirendr — pets", "")));
+        Assert.True(PetReplyIdentity.IsEpic(new DiscordMessageSnapshot("1", "EPIC RPG\nAPP\n11:02\nexampleplayer — pets", "")));
 
     [Theory]
-    [InlineData("someone else", "EPIC RPG\nfirendr — pets")]
-    [InlineData("", "firendr — pets\nSome text mentioning EPIC RPG")]
+    [InlineData("someone else", "EPIC RPG\nexampleplayer — pets")]
+    [InlineData("", "exampleplayer — pets\nSome text mentioning EPIC RPG")]
     [InlineData("Fake EPIC RPG", "pets")]
     public void RejectsOtherAuthorsAndBodyMentions(string author, string text) =>
         Assert.False(PetReplyIdentity.IsEpic(new DiscordMessageSnapshot("1", text, author)));

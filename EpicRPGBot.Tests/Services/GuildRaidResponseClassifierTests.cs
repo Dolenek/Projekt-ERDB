@@ -11,7 +11,7 @@ namespace EpicRPGBot.Tests.Services
         {
             var snapshot = CreateSnapshot(
                 "m1",
-                "EPIC GUARD: stop there, @Firender\nWe have to check you are actually playing",
+                "EPIC GUARD: stop there, @ExamplePlayer\nWe have to check you are actually playing",
                 "EPIC RPG");
 
             Assert.True(GuildRaidResponseClassifier.IsGuardPrompt(snapshot));
@@ -36,7 +36,7 @@ namespace EpicRPGBot.Tests.Services
             var watch = new GuildRaidOutcomeWatch();
             watch.Arm();
 
-            var waitingState = watch.Observe(CreateSnapshot("m3", "Firender\nrpg guild raid", "Firender"));
+            var waitingState = watch.Observe(CreateSnapshot("m3", "ExamplePlayer\nrpg guild raid", "ExamplePlayer"));
             Assert.Equal(GuildRaidOutcomeState.Waiting, waitingState);
             Assert.True(watch.IsArmed);
 

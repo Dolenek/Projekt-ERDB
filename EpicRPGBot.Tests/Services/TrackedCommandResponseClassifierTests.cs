@@ -61,7 +61,7 @@ namespace EpicRPGBot.Tests.Services
         {
             var snapshot = new DiscordMessageSnapshot(
                 "m5",
-                "@Firender, you can't do this! end your previous command",
+                "@ExamplePlayer, you can't do this! end your previous command",
                 "EPIC RPG");
 
             Assert.True(TrackedCommandResponseClassifier.IsPreviousCommandBusyReply(snapshot));
@@ -72,7 +72,7 @@ namespace EpicRPGBot.Tests.Services
         {
             var snapshot = new DiscordMessageSnapshot(
                 "m6",
-                "@Firender, you can't do this! end your previous command",
+                "@ExamplePlayer, you can't do this! end your previous command",
                 "EPIC RPG");
 
             Assert.False(TrackedCommandResponseClassifier.LooksLikeTrackedCommandResponse(snapshot));

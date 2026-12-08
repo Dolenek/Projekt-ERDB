@@ -6,7 +6,7 @@ namespace EpicRPGBot.Tests.Dungeon
 {
     public sealed class DungeonBattleStateParserTurnTests
     {
-        private const string TurnText = "it's firendr's turn! What will you do, firendr?";
+        private const string TurnText = "it's exampleplayer's turn! What will you do, exampleplayer?";
 
         [Fact]
         public void Parse_RequestsBiteWhenPlayerTurnActionIsAvailable()
@@ -17,7 +17,7 @@ namespace EpicRPGBot.Tests.Dungeon
                 renderedText: TurnText,
                 buttons: new[] { new DiscordMessageButton("BITE", 0, 0) });
 
-            var state = new DungeonBattleStateParser().Parse(new[] { snapshot }, "firendr");
+            var state = new DungeonBattleStateParser().Parse(new[] { snapshot }, "exampleplayer");
 
             Assert.True(state.ShouldBite);
         }
@@ -30,7 +30,7 @@ namespace EpicRPGBot.Tests.Dungeon
                 TurnText,
                 renderedText: TurnText);
 
-            var state = new DungeonBattleStateParser().Parse(new[] { snapshot }, "firendr");
+            var state = new DungeonBattleStateParser().Parse(new[] { snapshot }, "exampleplayer");
 
             Assert.False(state.ShouldBite);
         }

@@ -45,6 +45,7 @@ namespace EpicRPGBot.UI.Accounts
         public AccountDefinition Definition { get; }
         public InMemoryLog Log { get; } = new InMemoryLog();
         public LastMessagesBuffer LastMessages { get; } = new LastMessagesBuffer(5);
+        private CommandSendPause CommandPause { get; } = new CommandSendPause();
         public HashSet<string> ProcessedMessageRevisions { get; } =
             new HashSet<string>(StringComparer.Ordinal);
         public Queue<string> ProcessedMessageRevisionOrder { get; } = new Queue<string>();
@@ -105,8 +106,10 @@ namespace EpicRPGBot.UI.Accounts
             AccountBrowserHosts hosts, string role, Func<string> initialUrl, string accountId,
             string profileName, out DiscordChatClient client, Action<string> telemetry = null)
         {
-            return DiscordWebViewSession.Create(host, hosts.BackgroundParking, role, initialUrl,
+            var session = DiscordWebViewSession.Create(host, hosts.BackgroundParking, role, initialUrl,
                 telemetry, accountId, profileName, out client);
+            client.CommandPause = CommandPause;
+            return session;
         }
 
         private string ResolveChannelUrl() => SettingsService.Current.ResolveChannelUrl();

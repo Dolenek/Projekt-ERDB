@@ -19,6 +19,13 @@ namespace EpicRPGBot.UI
 
         private async Task OnTrackedTimerElapsedAsync(TrackedCommandKind kind)
         {
+            var pauseRemaining = _commandPause.GetRemaining(DateTimeOffset.UtcNow);
+            if (pauseRemaining > TimeSpan.Zero)
+            {
+                _scheduler.Schedule(kind, pauseRemaining, _running);
+                return;
+            }
+
             if (kind == TrackedCommandKind.CardHand)
             {
                 await RunCardHandAsync();
@@ -41,6 +48,7 @@ namespace EpicRPGBot.UI
                 case TrackedCommandKind.Work: return _work;
                 case TrackedCommandKind.Farm: return _farm;
                 case TrackedCommandKind.Lootbox: return _lootbox;
+                case TrackedCommandKind.ChristmasChimney: return ChristmasChimneyReplyParser.Command;
                 default: throw new ArgumentOutOfRangeException(nameof(kind));
             }
         }
@@ -56,6 +64,12 @@ namespace EpicRPGBot.UI
             {
                 ReportSolverInfo($"Skipped scheduled command '{command}' while EPIC GUARD incident is active.");
                 _scheduler.Schedule(kind, TimeSpan.FromSeconds(5), _running);
+                return;
+            }
+
+            if (kind == TrackedCommandKind.ChristmasChimney)
+            {
+                await SendScheduledChristmasChimneyAsync();
                 return;
             }
 

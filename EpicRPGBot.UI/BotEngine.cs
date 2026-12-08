@@ -23,6 +23,7 @@ namespace EpicRPGBot.UI
         private readonly InteractivePromptGate _interactivePromptGate = new InteractivePromptGate();
         private readonly MessageReactionGate _messageReactionGate = new MessageReactionGate();
         private readonly TrackedCommandScheduler _scheduler;
+        private readonly CommandSendPause _commandPause;
         private readonly SemaphoreSlim _sendGate = new SemaphoreSlim(1, 1);
         private readonly CancellationTokenSource _stopCancellation = new CancellationTokenSource();
         private readonly BunnyPromptParser _bunnyPromptParser = new BunnyPromptParser();
@@ -85,6 +86,7 @@ namespace EpicRPGBot.UI
             bool healAfterHuntAndAdventure = false)
         {
             _chatClient = chatClient ?? throw new ArgumentNullException(nameof(chatClient));
+            _commandPause = (chatClient as DiscordChatClient)?.CommandPause ?? new CommandSendPause();
             _puzzleSolver = new PuzzleSolverService(_chatClient);
             _confirmedCommandSender = new ConfirmedCommandSender(_chatClient);
             _guardIncidentTracker = new GuardIncidentTracker();
@@ -133,6 +135,7 @@ namespace EpicRPGBot.UI
             ResetGuardMessageTracking();
             _interactivePromptGate.Reset();
             _messageReactionGate.Reset();
+            _snowballScanAfterId = null;
             _awaitingStartupCooldownSnapshot = true;
             _awaitingStartupMessageCutoff = true;
             _startupCutoffMessageId = string.Empty;
@@ -169,6 +172,7 @@ namespace EpicRPGBot.UI
         {
             Stop();
             await WaitForSendLaneIdleAsync();
+            if (_chatClient is DiscordChatClient chatClient) await chatClient.WaitForComposerIdleAsync();
         }
 
         public bool QueueCooldownSnapshotRequest()
@@ -276,6 +280,7 @@ namespace EpicRPGBot.UI
                 {
                     if (string.Equals(snapshots[i].Id, _lastMessageId, StringComparison.Ordinal))
                     {
+                        ObserveChristmasChimneyRevision(snapshots[i]);
                         startIndex = i + 1;
                         break;
                     }
@@ -317,6 +322,8 @@ namespace EpicRPGBot.UI
 
                 ProcessObservedSnapshot(snapshot, true);
             }
+
+            ObserveRecentSnowballPrompts(snapshots);
         }
 
         private static string NormalizeWorkCommand(string workCommand)
@@ -333,6 +340,7 @@ namespace EpicRPGBot.UI
             }
 
             _startupCutoffMessageId = messageId;
+            _snowballScanAfterId = messageId;
             _awaitingStartupMessageCutoff = false;
         }
 
@@ -348,6 +356,7 @@ namespace EpicRPGBot.UI
             if (!string.IsNullOrWhiteSpace(messageId))
             {
                 _startupCutoffMessageId = messageId;
+                if (string.IsNullOrEmpty(_snowballScanAfterId)) _snowballScanAfterId = messageId;
             }
 
             _awaitingStartupMessageCutoff = false;

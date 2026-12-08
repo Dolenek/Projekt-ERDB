@@ -14,8 +14,8 @@ namespace EpicRPGBot.Tests.Services
             var recoveryFinished = 0;
             var clearReply = new DiscordMessageSnapshot(
                 "clear-1",
-                "EPIC GUARD: Everything seems fine firendr, keep playing\n" +
-                "firendr plants seed in the ground...\n" +
+                "EPIC GUARD: Everything seems fine exampleplayer, keep playing\n" +
+                "exampleplayer plants seed in the ground...\n" +
                 "55 carrot have grown from the seed");
 
             var result = await coordinator.ExecuteAsync(
@@ -121,7 +121,7 @@ namespace EpicRPGBot.Tests.Services
             var attempts = 0;
             var clearReply = new DiscordMessageSnapshot(
                 "clear-1",
-                "EPIC GUARD: Everything seems fine firendr, keep playing\n" +
+                "EPIC GUARD: Everything seems fine exampleplayer, keep playing\n" +
                 "You ate a time cookie and jumped 12 minute(s) ahead.");
 
             var result = await coordinator.ExecuteAsync(

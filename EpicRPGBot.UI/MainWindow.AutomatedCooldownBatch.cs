@@ -39,6 +39,8 @@ namespace EpicRPGBot.UI
             while (waitedMs < AutomatedBatchSettleTimeoutMs)
             {
                 cancellationToken.ThrowIfCancellationRequested();
+                if (_engine == null || !_engine.IsRunning) return false;
+                await _engine.WaitForCommandPauseAsync(cancellationToken);
                 if (HasReadyAutomatedCommands())
                 {
                     stablePolls = 0;

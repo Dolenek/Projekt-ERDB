@@ -13,11 +13,11 @@ public sealed class DuelOutgoingMatchmakerTests
         var client = CreateClient(now);
         client.FollowupsAfterSend.Enqueue(new[]
         {
-            DuelTestMessages.Message("cancel", "firendr's Duel cancelled")
+            DuelTestMessages.Message("cancel", "exampleplayer's Duel cancelled")
         });
         client.FollowupsAfterSend.Enqueue(new[]
         {
-            DuelTestMessages.Message("result", "firendr — duel\nfirendr won!\nReward: 10 XP")
+            DuelTestMessages.Message("result", "exampleplayer — duel\nexampleplayer won!\nReward: 10 XP")
         });
         var matcher = CreateMatchmaker(client, now);
         var pauseCount = 0;
@@ -25,7 +25,7 @@ public sealed class DuelOutgoingMatchmakerTests
 
         var result = await matcher.RunAsync(
             client.DiscoveredChannels.ToArray(),
-            new DuelProfileContext("firendr", 80, "100", "self"),
+            new DuelProfileContext("exampleplayer", 80, "100", "self"),
             () => { pauseCount++; return Task.CompletedTask; },
             () => { resumeCount++; return Task.CompletedTask; },
             _ => { },
@@ -50,7 +50,7 @@ public sealed class DuelOutgoingMatchmakerTests
 
         var result = await matcher.RunAsync(
             client.DiscoveredChannels.ToArray(),
-            new DuelProfileContext("firendr", 80, "100", "self"),
+            new DuelProfileContext("exampleplayer", 80, "100", "self"),
             () => { pauseCount++; return Task.CompletedTask; },
             () => Task.CompletedTask,
             _ => { },
@@ -76,7 +76,7 @@ public sealed class DuelOutgoingMatchmakerTests
 
         var result = await matcher.RunAsync(
             client.DiscoveredChannels.ToArray(),
-            new DuelProfileContext("firendr", 80, "100", "self"),
+            new DuelProfileContext("exampleplayer", 80, "100", "self"),
             () => Task.CompletedTask,
             () => { resumeCount++; return Task.CompletedTask; },
             _ => { },
@@ -101,7 +101,7 @@ public sealed class DuelOutgoingMatchmakerTests
 
         var result = await matcher.RunAsync(
             client.DiscoveredChannels.ToArray(),
-            new DuelProfileContext("firendr", 80, "100", "self"),
+            new DuelProfileContext("exampleplayer", 80, "100", "self"),
             () => Task.CompletedTask,
             () => { resumeCount++; return Task.CompletedTask; },
             value => challengeState = value,
@@ -124,7 +124,7 @@ public sealed class DuelOutgoingMatchmakerTests
 
         await Assert.ThrowsAsync<OperationCanceledException>(() => matcher.RunAsync(
             client.DiscoveredChannels.ToArray(),
-            new DuelProfileContext("firendr", 80, "100", "self"),
+            new DuelProfileContext("exampleplayer", 80, "100", "self"),
             () => throw new OperationCanceledException(),
             () => Task.CompletedTask,
             _ => { },

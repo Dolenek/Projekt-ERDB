@@ -31,6 +31,7 @@ Sleepy-potion handling:
 - The follow-up `rpg cd` snapshot is treated as the authoritative cooldown resync after the potion use.
 
 Runtime scheduling:
+- The seasonal cooldown is handled by [Christmas chimney automation](christmas-chimney.md).
 - The bot still arms daily/weekly labels with fixed EPIC RPG cooldowns and hunt/adventure/training/work/farm/lootbox labels with the configured settings baseline when it sends those commands.
 - If EPIC RPG replies with `wait at least ...`, the engine retries after that reported remaining time plus a small safety buffer.
 - After a parsed `rpg cd` snapshot or time-cookie reduction, all automated tracked scheduling, including card hand, is resynced from the tracked cooldown state.

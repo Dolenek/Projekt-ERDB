@@ -18,6 +18,7 @@ namespace EpicRPGBot.UI.Services
                 case TrackedCommandKind.Work: return _workTimer;
                 case TrackedCommandKind.Farm: return _farmTimer;
                 case TrackedCommandKind.Lootbox: return _lootboxTimer;
+                case TrackedCommandKind.ChristmasChimney: return _christmasChimneyTimer;
                 default: throw UnknownKind(kind);
             }
         }
@@ -35,6 +36,7 @@ namespace EpicRPGBot.UI.Services
                 case TrackedCommandKind.Work: return _workCooldown;
                 case TrackedCommandKind.Farm: return _farmCooldown;
                 case TrackedCommandKind.Lootbox: return _lootboxCooldown;
+                case TrackedCommandKind.ChristmasChimney: return (int)ChristmasChimneyReplyParser.Cooldown.TotalMilliseconds;
                 default: throw UnknownKind(kind);
             }
         }
@@ -52,6 +54,7 @@ namespace EpicRPGBot.UI.Services
                 case TrackedCommandKind.Work: return _workDueUtc;
                 case TrackedCommandKind.Farm: return _farmDueUtc;
                 case TrackedCommandKind.Lootbox: return _lootboxDueUtc;
+                case TrackedCommandKind.ChristmasChimney: return _christmasChimneyDueUtc;
                 default: throw UnknownKind(kind);
             }
         }
@@ -69,6 +72,7 @@ namespace EpicRPGBot.UI.Services
                 case TrackedCommandKind.Work: _workDueUtc = value; break;
                 case TrackedCommandKind.Farm: _farmDueUtc = value; break;
                 case TrackedCommandKind.Lootbox: _lootboxDueUtc = value; break;
+                case TrackedCommandKind.ChristmasChimney: _christmasChimneyDueUtc = value; break;
                 default: throw UnknownKind(kind);
             }
         }
@@ -86,6 +90,7 @@ namespace EpicRPGBot.UI.Services
                 case TrackedCommandKind.Work: return _pausedWorkDelay;
                 case TrackedCommandKind.Farm: return _pausedFarmDelay;
                 case TrackedCommandKind.Lootbox: return _pausedLootboxDelay;
+                case TrackedCommandKind.ChristmasChimney: return _pausedChristmasChimneyDelay;
                 default: throw UnknownKind(kind);
             }
         }
@@ -103,6 +108,7 @@ namespace EpicRPGBot.UI.Services
                 case TrackedCommandKind.Work: _pausedWorkDelay = value; break;
                 case TrackedCommandKind.Farm: _pausedFarmDelay = value; break;
                 case TrackedCommandKind.Lootbox: _pausedLootboxDelay = value; break;
+                case TrackedCommandKind.ChristmasChimney: _pausedChristmasChimneyDelay = value; break;
                 default: throw UnknownKind(kind);
             }
         }

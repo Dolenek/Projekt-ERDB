@@ -86,6 +86,10 @@
     <Compile Include="..\EpicRPGBot.UI\Accounts\AccountRegistryMigration.cs" Link="Accounts\AccountRegistryMigration.cs" />
     <Compile Include="..\EpicRPGBot.UI\Services\ConfirmedCommandSender.cs" Link="Services\ConfirmedCommandSender.cs" />
     <Compile Include="..\EpicRPGBot.UI\Services\DiscordCommandSendPolicy.cs" Link="Services\DiscordCommandSendPolicy.cs" />
+    <Compile Include="..\EpicRPGBot.UI\Services\ChristmasChimneyReplyParser.cs" Link="Services\ChristmasChimneyReplyParser.cs" />
+    <Compile Include="..\EpicRPGBot.UI\Services\ChristmasSnowballFightPrompt.cs" Link="Services\ChristmasSnowballFightPrompt.cs" />
+    <Compile Include="..\EpicRPGBot.UI\Services\ChatStartRequest.cs" Link="Services\ChatStartRequest.cs" />
+    <Compile Include="..\EpicRPGBot.UI\Services\CommandSendPause.cs" Link="Services\CommandSendPause.cs" />
     <Compile Include="..\EpicRPGBot.UI\Services\DiscordMessagePermalink.cs" Link="Services\DiscordMessagePermalink.cs" />
     <Compile Include="..\EpicRPGBot.UI\Services\DiscordTabRoleCatalog.cs" Link="Services\DiscordTabRoleCatalog.cs" />
     <Compile Include="..\EpicRPGBot.UI\Services\DiscordWebViewActivityReason.cs" Link="Services\DiscordWebViewActivityReason.cs" />

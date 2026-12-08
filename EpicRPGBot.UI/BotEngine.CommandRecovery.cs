@@ -35,6 +35,8 @@ namespace EpicRPGBot.UI
                 () => _scheduler.ResumeAll(_running));
             if (result.IsConfirmed)
             {
+                if (_running && DiscordCommandSendPolicy.IsCooldownSnapshotCommand(text))
+                    ObserveChristmasChimneyCooldown(result.ReplyMessage, requestedByEngine: true);
                 OnCommandConfirmed?.Invoke(text, result.ReplyMessage);
             }
 

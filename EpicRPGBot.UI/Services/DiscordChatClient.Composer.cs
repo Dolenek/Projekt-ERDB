@@ -18,6 +18,7 @@ namespace EpicRPGBot.UI.Services
 
         public async Task<DiscordMessageSnapshot> SendMessageAndWaitForOutgoingAsync(string message, CancellationToken cancellationToken = default)
         {
+            await CommandPause.WaitAsync(cancellationToken);
             if (_web.CoreWebView2 == null)
             {
                 return null;
@@ -25,13 +26,10 @@ namespace EpicRPGBot.UI.Services
 
             ReportTelemetry($"Sending message: '{message}'.");
             var latestBeforeSend = await GetLatestMessageAsync();
-            if (!await FocusComposerAsync(cancellationToken))
-            {
-                return null;
-            }
-
             var text = DiscordScriptParsing.EscapeMessage(message);
-            if (await SendWithDevToolsAsync(text))
+            var submitted = await SubmitCommandAsync(text, useFallback: false, cancellationToken);
+            if (!submitted.HasValue) return null;
+            if (submitted.Value)
             {
                 var registered = await WaitForOutgoingMessageAsync(latestBeforeSend?.Id, message, cancellationToken);
                 if (registered != null)
@@ -45,13 +43,7 @@ namespace EpicRPGBot.UI.Services
                 }
             }
 
-            await ClearComposerAsync();
-            if (!await FocusComposerAsync(cancellationToken))
-            {
-                return null;
-            }
-
-            if (!await SendWithExecCommandFallbackAsync(text))
+            if (await SubmitCommandAsync(text, useFallback: true, cancellationToken) != true)
             {
                 return null;
             }
@@ -59,7 +51,7 @@ namespace EpicRPGBot.UI.Services
             var fallbackRegistered = await WaitForOutgoingMessageAsync(latestBeforeSend?.Id, message, cancellationToken);
             if (fallbackRegistered == null)
             {
-                await ClearComposerAsync();
+                await ClearComposerAfterUnregisteredSendAsync(cancellationToken);
             }
 
             return fallbackRegistered;
@@ -179,7 +171,7 @@ namespace EpicRPGBot.UI.Services
             }
         }
 
-        private async Task<bool> SendWithDevToolsAsync(string message)
+        private async Task<bool> SendWithDevToolsAsync(string message, CancellationToken cancellationToken)
         {
             try
             {
@@ -192,11 +184,13 @@ namespace EpicRPGBot.UI.Services
                 await _web.CoreWebView2.CallDevToolsProtocolMethodAsync("Input.dispatchKeyEvent", escapeDown);
                 await _web.CoreWebView2.CallDevToolsProtocolMethodAsync("Input.dispatchKeyEvent", escapeUp);
                 await Task.Delay(50);
+                cancellationToken.ThrowIfCancellationRequested();
+                if (IsCommandPaused) return false;
                 await _web.CoreWebView2.CallDevToolsProtocolMethodAsync("Input.dispatchKeyEvent", keyDown);
                 await _web.CoreWebView2.CallDevToolsProtocolMethodAsync("Input.dispatchKeyEvent", keyUp);
                 return true;
             }
-            catch
+            catch (Exception ex) when (!(ex is OperationCanceledException))
             {
                 return false;
             }

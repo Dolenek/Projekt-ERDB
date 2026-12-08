@@ -107,16 +107,24 @@ namespace EpicRPGBot.UI.Services
     tabRole: window.__epicRpGBotTabRole || '',
     channelUrl: window.location.href || ''
   }});
-  const getAuthor = (item) => {{
+  const getLinkedAuthor = (item) => {{
+    const message = item.querySelector('[data-list-item-id^=""chat-messages___""], [role=""article""]');
+    for (const source of [item, message]) {{
+      const labelledIds = (source?.getAttribute('aria-labelledby') || '').split(/\s+/);
+      for (const id of labelledIds) {{
+        if (!id.startsWith('message-username-')) continue;
+        const name = document.getElementById(id)?.textContent?.trim();
+        if (name) return name;
+      }}
+    }}
+    return '';
+  }};
+  const getDirectAuthor = (item) => {{
     const header = item.querySelector('h3');
     const username = header?.querySelector('[id^=""message-username-""], [class*=""username""]');
     if (username?.textContent?.trim()) return username.textContent.trim();
-    const labelledIds = (item.getAttribute('aria-labelledby') || '').split(/\s+/);
-    for (const id of labelledIds) {{
-      if (!id.startsWith('message-username-')) continue;
-      const label = document.getElementById(id);
-      if (label?.textContent?.trim()) return label.textContent.trim();
-    }}
+    const linkedAuthor = getLinkedAuthor(item);
+    if (linkedAuthor) return linkedAuthor;
     const selectors = [
       '[id^=""message-username-""]',
       'h3 span[role=""button""]',
@@ -130,10 +138,21 @@ namespace EpicRPGBot.UI.Services
     }}
     return '';
   }};
+  const getAuthor = (item) => {{
+    let message = item;
+    while (message?.matches('li[id^=""chat-messages-""]')) {{
+      const author = getDirectAuthor(message);
+      if (author) return author;
+      if (message.querySelector('h3') || !message.querySelector('[class*=""timestampVisibleOnHover""]')) break;
+      message = message.previousElementSibling;
+    }}
+    return '';
+  }};
   const normalizeImageAlt = (img) => {{
-    if (!img) return '';
-    const raw = (img.getAttribute('alt') || img.getAttribute('aria-label') || img.getAttribute('title') || '').trim();
-    return raw.startsWith(':') && raw.endsWith(':') ? raw : '';
+    const labels = ['alt', 'aria-label', 'title'].map(attribute => (img.getAttribute(attribute) || '').trim());
+    if (labels.some(label => /^(?:\u2705\ufe0f?|:?white_check_mark:?|white heavy check mark)$/i.test(label))) return '\u2705';
+    if (labels.some(label => /^(?:\ud83c\udfb2\ufe0f?|:?game_die:?)$/i.test(label))) return ':game_die:';
+    return labels.find(label => label.startsWith(':') && label.endsWith(':')) || '';
   }};
   const getAuthorId = (item) => {{
     const direct = item.querySelector('[data-author-id]')?.getAttribute('data-author-id');
@@ -149,14 +168,16 @@ namespace EpicRPGBot.UI.Services
     return (item.querySelector('time[datetime]')?.getAttribute('datetime') || '').trim();
   }};
   const replaceImagesWithAlt = (root) => {{
-    Array.from(root.querySelectorAll('img')).forEach(img => {{
+    Array.from(root.querySelectorAll('img, [role=""img""][aria-label]')).forEach(img => {{
       const text = normalizeImageAlt(img);
-      img.replaceWith(document.createTextNode(text));
+      if (text || img.tagName === 'IMG') img.replaceWith(document.createTextNode(text));
     }});
   }};
   const renderTextWithoutButtons = (item) => {{
     const clone = item.cloneNode(true);
     Array.from(clone.querySelectorAll('button')).forEach(button => button.remove());
+    Array.from(clone.querySelectorAll('br')).forEach(node => node.replaceWith(document.createTextNode('\n')));
+    Array.from(clone.querySelectorAll('[class*=""embedDescription""]')).forEach(node => node.before(document.createTextNode('\n')));
     replaceImagesWithAlt(clone);
     return (clone.innerText || '').trim();
   }};

@@ -17,9 +17,9 @@ public sealed class DuelIncomingTests
             client.MessagesByUrl[channel.Url] = new List<DiscordMessageSnapshot>();
         }
 
-        client.MessagesByUrl[channels[2].Url].Add(Request("older", "firendr", now.AddSeconds(1)));
+        client.MessagesByUrl[channels[2].Url].Add(Request("older", "exampleplayer", now.AddSeconds(1)));
         client.MessagesByUrl[channels[0].Url].Add(Request("wrong-target", "somebody", now));
-        client.MessagesByUrl[channels[3].Url].Add(Request("newer", "firendr", now.AddSeconds(2)));
+        client.MessagesByUrl[channels[3].Url].Add(Request("newer", "exampleplayer", now.AddSeconds(2)));
         client.MentionCounts[channels[2].Id] = 1;
         client.MentionCounts[channels[3].Id] = 1;
         var watcher = new DuelIncomingWatcher(client, new DuelMessageParser());
@@ -30,7 +30,7 @@ public sealed class DuelIncomingTests
             channels,
             parkingChannel,
             mentionBaseline,
-            "firendr",
+            "exampleplayer",
             now,
             new HashSet<string>(),
             null,
@@ -48,11 +48,11 @@ public sealed class DuelIncomingTests
         var client = new FakeDuelDiscordClient();
         var channel = CreateDuelingChannels()[0];
         await client.NavigateToChannelAsync(channel.Url);
-        var prompt = Request("request", "firendr", now);
+        var prompt = Request("request", "exampleplayer", now);
         client.MessagesByUrl[channel.Url].Add(prompt);
         client.MessagesByUrl[channel.Url].Add(DuelTestMessages.Message(
             "weapon",
-            "firendr — duel\nfirendr, choose the weapon that better fits with you:",
+            "exampleplayer — duel\nexampleplayer, choose the weapon that better fits with you:",
             now,
             buttons: new[] { DuelTestMessages.Button("💳") }));
         client.MessagesByUrl[channel.Url].Add(DuelTestMessages.Message(
@@ -64,7 +64,7 @@ public sealed class DuelIncomingTests
 
         var outcome = await runner.AcceptAndWaitAsync(
             new DuelIncomingRequest(channel, classification),
-            "firendr",
+            "exampleplayer",
             null,
             default);
 
@@ -83,7 +83,7 @@ public sealed class DuelIncomingTests
             client.MessagesByUrl[channel.Url] = new List<DiscordMessageSnapshot>();
         }
 
-        client.MessagesByUrl[channels[0].Url].Add(Request("new-request", "firendr", now));
+        client.MessagesByUrl[channels[0].Url].Add(Request("new-request", "exampleplayer", now));
         client.MentionCounts[channels[0].Id] = 1;
         var watcher = new DuelIncomingWatcher(client, new DuelMessageParser());
         var baseline = await watcher.CaptureMentionBaselineAsync(channels, default);
@@ -94,7 +94,7 @@ public sealed class DuelIncomingTests
             channels,
             new DiscordChannelReference("road", "road-to-200", "road200"),
             baseline,
-            "firendr",
+            "exampleplayer",
             now,
             new HashSet<string>(),
             null,

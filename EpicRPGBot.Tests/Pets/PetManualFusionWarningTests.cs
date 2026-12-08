@@ -30,9 +30,9 @@ public sealed class PetManualFusionWarningTests
     }
 
     [Theory]
-    [InlineData("firendr", true)]
+    [InlineData("exampleplayer", true)]
     [InlineData("other player", false)]
     public void RecognizesActualSuccessfulFusionOnlyForOwner(string owner, bool expected) =>
         Assert.Equal(expected, PetFusionReplyParser.IsSuccess(
-            "EPIC RPG\nVERIFIED APP\nAPP\nfirendr — pets\nYou have got a new pet!\nID: J\nCat — TIER VI\nFast [F]\nHappy [F]", owner));
+            "EPIC RPG\nVERIFIED APP\nAPP\nexampleplayer — pets\nYou have got a new pet!\nID: J\nCat — TIER VI\nFast [F]\nHappy [F]", owner));
 }

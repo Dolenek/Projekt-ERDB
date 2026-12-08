@@ -15,6 +15,7 @@ namespace EpicRPGBot.UI
                 return;
             }
 
+            ObserveChristmasChimneyReply(snapshot);
             if (updateCursor && string.Equals(snapshot.Id, _lastMessageId, StringComparison.Ordinal))
             {
                 return;
@@ -31,6 +32,7 @@ namespace EpicRPGBot.UI
             var deferGuardContinuation = ShouldDeferGuardContinuation(snapshot);
             if (!deferGuardContinuation)
             {
+                if (_running) ObserveChristmasChimneyCooldown(snapshot);
                 OnMessageSeen?.Invoke(snapshot);
                 if (ShouldApplySnapshotToScheduler(snapshot))
                 {
@@ -50,13 +52,14 @@ namespace EpicRPGBot.UI
                 return;
             }
 
-            if (_interactivePromptGate.IsCardHandPending)
+            if (_interactivePromptGate.IsCardHandPending ||
+                _commandPause.GetRemaining(DateTimeOffset.UtcNow) > TimeSpan.Zero)
             {
                 _previousMessageText = msg;
                 return;
             }
 
-            if (!TryBeginReactiveHandling(snapshot))
+            if (TryHandleSnowballFight(snapshot) || !TryBeginReactiveHandling(snapshot))
             {
                 _previousMessageText = msg;
                 return;
@@ -86,10 +89,11 @@ namespace EpicRPGBot.UI
             }
             else if (msg.IndexOf("STOP", StringComparison.OrdinalIgnoreCase) >= 0)
             {
+                StopChristmasChimney();
                 _scheduler.StopAll();
                 _scheduler.ClearPending();
             }
-            else if (msg.IndexOf("START", StringComparison.OrdinalIgnoreCase) >= 0)
+            else if (ChatStartRequest.IsMatch(snapshot))
             {
                 _awaitingStartupCooldownSnapshot = true;
                 _ = SendAndEmitAsync("rpg cd");
@@ -263,7 +267,7 @@ namespace EpicRPGBot.UI
                     continue;
                 }
 
-                _ = SendRawWithGlobalCooldownAsync(option);
+                SendEventReply(option);
                 return;
             }
         }

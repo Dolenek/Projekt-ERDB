@@ -31,12 +31,14 @@ namespace EpicRPGBot.UI.Training
         private static readonly Dictionary<string, string> LabelAliases = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["diamond"] = "gem",
-            ["gem"] = "gem"
+            ["gem"] = "gem",
+            ["gamedie"] = "dice"
         };
 
         public TrainingPromptResolution Parse(DiscordMessageSnapshot snapshot)
         {
-            var message = snapshot?.RenderedText ?? snapshot?.Text ?? string.Empty;
+            var message = (snapshot?.RenderedText ?? snapshot?.Text ?? string.Empty)
+                .Replace("🎲", ":game_die:");
             if (!LooksLikeTrainingPrompt(message))
             {
                 return new TrainingPromptResolution(false, false, TrainingPromptKind.Unknown, string.Empty, string.Empty, string.Empty);

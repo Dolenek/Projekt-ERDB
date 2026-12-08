@@ -50,6 +50,7 @@ namespace EpicRPGBot.UI.Services
         }
 
         public bool IsReady => _webViewReference.Current?.CoreWebView2 != null;
+        internal CommandSendPause CommandPause { get; set; } = new CommandSendPause();
 
         public async Task EnsureInitializedAsync()
         {

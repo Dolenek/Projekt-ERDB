@@ -12,7 +12,7 @@ namespace EpicRPGBot.UI.Services
         {
             var message = snapshot?.Text ?? string.Empty;
             var renderedText = snapshot?.RenderedText ?? string.Empty;
-            if (IsPreviousCommandBusyReply(snapshot))
+            if (IsPreviousCommandBusyReply(snapshot) || ChristmasChimneyReplyParser.IsVisitReply(snapshot))
             {
                 return false;
             }

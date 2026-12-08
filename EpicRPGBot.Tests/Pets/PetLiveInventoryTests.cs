@@ -11,7 +11,7 @@ public sealed class PetLiveInventoryTests
     {
         var page = PetPageParser.Parse(LiveText);
         Assert.NotNull(page);
-        Assert.Equal("firendr", page.Owner);
+        Assert.Equal("exampleplayer", page.Owner);
         Assert.Equal(60, page.Total);
         Assert.Equal(10, page.Pages);
         Assert.Equal(6, page.Pets.Count);
@@ -26,7 +26,7 @@ APP
  — 
 11:13
 Saturday, 12 September 2026 at 11:13
-firendr — pets
+exampleplayer — pets
 Pets can collect items and coins, more information with pets info
 Total pets: 60/60
 In adventure: 0/4

@@ -8,7 +8,7 @@ public sealed class AutoBestWorkCommandParserTests
     [Fact]
     public void ProfileParser_ReadsLargeWalletBankAndTimeTravels()
     {
-        const string message = @"firendr — profile
+        const string message = @"exampleplayer — profile
 PROGRESS
 Level: 261 (62.23%)
 Area: 15 (Max: 15)
@@ -39,7 +39,7 @@ MONEY
     [Fact]
     public void ProfessionParser_ReadsWorkerLevel()
     {
-        const string message = "firendr — professions\n🧹 Worker Lv 104 | ■□□□□";
+        const string message = "exampleplayer — professions\n🧹 Worker Lv 104 | ■□□□□";
 
         Assert.True(WorkerProfessionParser.TryParseLevel(message, out var level));
         Assert.Equal(104, level);
@@ -48,7 +48,7 @@ MONEY
     [Fact]
     public void PotionParser_ReadsBothActivePotions()
     {
-        const string message = @"firendr — boosts
+        const string message = @"exampleplayer — boosts
 These are your active boosts
 Active items
 • Fish potion: 0d 0h 29m 16s
@@ -62,8 +62,8 @@ Active items
     }
 
     [Theory]
-    [InlineData("firendr — boosts\nActive items\nFish potion: 1h", true, false)]
-    [InlineData("firendr — boosts\nYou don't have any active boosts", false, false)]
+    [InlineData("exampleplayer — boosts\nActive items\nFish potion: 1h", true, false)]
+    [InlineData("exampleplayer — boosts\nYou don't have any active boosts", false, false)]
     public void PotionParser_HandlesOneOrNoPotion(string message, bool fish, bool wood)
     {
         Assert.True(ActiveWorkPotionParser.TryParse(message, out var parsedFish, out var parsedWood));
@@ -74,6 +74,6 @@ Active items
     [Fact]
     public void PotionParser_RejectsUnrelatedReply()
     {
-        Assert.False(ActiveWorkPotionParser.TryParse("firendr — profile", out _, out _));
+        Assert.False(ActiveWorkPotionParser.TryParse("exampleplayer — profile", out _, out _));
     }
 }

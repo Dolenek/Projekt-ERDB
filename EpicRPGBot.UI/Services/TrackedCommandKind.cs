@@ -10,6 +10,7 @@ namespace EpicRPGBot.UI.Services
         Training,
         Work,
         Farm,
-        Lootbox
+        Lootbox,
+        ChristmasChimney
     }
 }

@@ -7,12 +7,12 @@ namespace EpicRPGBot.Tests.WorkCommands;
 
 public sealed class AutoBestWorkCommandWorkflowTests
 {
-    private const string ProfileReply = @"firendr — profile
+    private const string ProfileReply = @"exampleplayer — profile
 Time travels: 37
 Coins: 10,000,000
 Bank: 25,000,000";
-    private const string ProfessionReply = "firendr — professions\nWorker Lv 104";
-    private const string BothPotionsReply = @"firendr — boosts
+    private const string ProfessionReply = "exampleplayer — professions\nWorker Lv 104";
+    private const string BothPotionsReply = @"exampleplayer — boosts
 These are your active boosts
 Fish potion: 1h
 Wood potion: 1h";
@@ -59,7 +59,7 @@ Wood potion: 1h";
         var workflow = CreateWorkflow(sentCommands, new Dictionary<string, string>
         {
             ["rpg p"] = ProfileReply,
-            ["rpg pr"] = "firendr — professions"
+            ["rpg pr"] = "exampleplayer — professions"
         });
 
         var result = await workflow.RunAsync(true, null, CancellationToken.None);
@@ -128,7 +128,7 @@ Wood potion: 1h";
         var sentCommands = new List<string>();
         var workflow = CreateWorkflow(sentCommands, new Dictionary<string, string>
         {
-            ["rpg p"] = "firendr — profile"
+            ["rpg p"] = "exampleplayer — profile"
         });
 
         var result = await workflow.RunAsync(true, null, CancellationToken.None);
@@ -164,7 +164,7 @@ Wood potion: 1h";
                     throw new InvalidOperationException("Simulated query failure.");
                 }
 
-                var outgoing = new DiscordMessageSnapshot("out-" + command, command, "Firender");
+                var outgoing = new DiscordMessageSnapshot("out-" + command, command, "ExamplePlayer");
                 onOutgoing?.Invoke(outgoing);
                 replies.TryGetValue(command, out var replyText);
                 var reply = replyText == null

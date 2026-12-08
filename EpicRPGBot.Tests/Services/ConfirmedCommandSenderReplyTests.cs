@@ -80,6 +80,33 @@ public sealed class ConfirmedCommandSenderReplyTests
     }
 
     [Fact]
+    public async Task CooldownRequestSkipsAnInterveningEpicRpgResult()
+    {
+        var otherResult = new DiscordMessageSnapshot(Prefix + "101", "Another player found and killed a monster", "EPIC RPG");
+        var cooldowns = new DiscordMessageSnapshot(Prefix + "102", "exampleplayer — cooldowns\nChristmas chimney cooldown:\nRewards",
+            "EPIC RPG", "EPIC RPGexampleplayer — cooldownsChristmas chimney cooldown:✅🎁Rewards");
+        var client = new ScriptedCommandChatClient { DirectReply = otherResult, RecentMessages = new[] { otherResult, cooldowns } };
+
+        var result = await CreateFastSender(client).SendAsync("rpg cd");
+
+        Assert.Same(cooldowns, result.ReplyMessage);
+        Assert.Equal(TimeSpan.Zero, ChristmasChimneyReplyParser.ReadCooldown(result.ReplyMessage));
+        Assert.Equal(1, client.SendCount);
+    }
+
+    [Theory]
+    [InlineData("exampleplayer — cooldowns\nRewards\ndaily (14h 6m 56s)")]
+    [InlineData("EPIC GUARD: stop there, exampleplayer!")]
+    [InlineData("You have to end your previous command first!")]
+    public async Task CooldownRequestStillConfirmsSeasonlessSheetsAndCommandInterruptions(string text)
+    {
+        var reply = new DiscordMessageSnapshot(Prefix + "101", text, "EPIC RPG");
+        var client = new ScriptedCommandChatClient { DirectReply = reply };
+
+        Assert.Same(reply, (await CreateFastSender(client).SendAsync("rpg cd")).ReplyMessage);
+    }
+
+    [Fact]
     public async Task MissingAuthorMetadataCanUseRenderedLeadingHeader()
     {
         var reply = new DiscordMessageSnapshot(Prefix + "101", "result", "", "EPIC RPG APP\nresult");

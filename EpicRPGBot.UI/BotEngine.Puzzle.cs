@@ -14,24 +14,19 @@ namespace EpicRPGBot.UI
         {
             using (var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _stopCancellation.Token))
             {
-                await _sendGate.WaitAsync(linked.Token);
-                try
+                if (!IsCurrentPuzzle(messageId)) return false;
+                await WaitForMinimumCommandGapAsync(linked.Token);
+                linked.Token.ThrowIfCancellationRequested();
+                if (!IsCurrentPuzzle(messageId)) return false;
+                if (!(_chatClient is Services.IPuzzleAnswerChatClient puzzleChat)) return false;
+                var sent = await puzzleChat.SendPuzzleAnswerOnceAsync(answer,
+                    () => IsCurrentPuzzle(messageId), linked.Token);
+                if (sent)
                 {
-                    if (!IsCurrentPuzzle(messageId)) return false;
-                    await RespectMinimumCommandGapAsync();
-                    linked.Token.ThrowIfCancellationRequested();
-                    if (!IsCurrentPuzzle(messageId)) return false;
-                    if (!(_chatClient is Services.IPuzzleAnswerChatClient puzzleChat)) return false;
-                    var sent = await puzzleChat.SendPuzzleAnswerOnceAsync(answer,
-                        () => IsCurrentPuzzle(messageId), linked.Token);
-                    if (sent)
-                    {
-                        _lastCommandSentUtc = DateTime.UtcNow;
-                        OnCommandSent?.Invoke(answer, null);
-                    }
-                    return sent;
+                    _lastCommandSentUtc = DateTime.UtcNow;
+                    OnCommandSent?.Invoke(answer, null);
                 }
-                finally { _sendGate.Release(); }
+                return sent;
             }
         }
     }

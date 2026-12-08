@@ -10,6 +10,14 @@ namespace EpicRPGBot.UI.Services
         public async Task<bool> SendPuzzleAnswerOnceAsync(string answer,
             Func<bool> incidentIsCurrent, CancellationToken cancellationToken)
         {
+            await _composerGate.WaitAsync(cancellationToken);
+            try { return await SubmitPuzzleAnswerAsync(answer, incidentIsCurrent, cancellationToken); }
+            finally { _composerGate.Release(); }
+        }
+
+        private async Task<bool> SubmitPuzzleAnswerAsync(string answer,
+            Func<bool> incidentIsCurrent, CancellationToken cancellationToken)
+        {
             if (_web.CoreWebView2 == null || !incidentIsCurrent()) return false;
             if (!await FocusComposerAsync(cancellationToken)) return false;
             cancellationToken.ThrowIfCancellationRequested();

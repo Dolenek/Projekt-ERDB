@@ -105,6 +105,25 @@ namespace EpicRPGBot.Tests.Training
             Assert.Equal("yes", resolution.PreferredButtonLabel);
         }
 
+        [Theory]
+        [InlineData("DICE", " :game_die:", "yes")]
+        [InlineData("DICE", "\n:game_die:", "yes")]
+        [InlineData("DICE", " 🎲", "yes")]
+        [InlineData("DIAMOND", " :game_die:", "no")]
+        public void Parse_CasinoQuestionRecognizesDiscordDice(string item, string emoji, string answer)
+        {
+            var entrance = TestPlayerName + " is training in the... casino?";
+            var snapshot = new DiscordMessageSnapshot("training-casino", entrance,
+                renderedText: $"{entrance}\nIs this a {item} ?{emoji}\nAnswer with yes or no! You have 15 seconds!");
+
+            var resolution = new TrainingPromptParser().Parse(snapshot);
+
+            Assert.True(resolution.IsResolved);
+            Assert.Equal(TrainingPromptKind.YesNoMatch, resolution.Kind);
+            Assert.Equal(answer, resolution.AnswerText);
+            Assert.Equal(answer, resolution.PreferredButtonLabel);
+        }
+
         [Fact]
         public void Parse_FishPromptAttachedToGuardClear_ResolvesChoice()
         {

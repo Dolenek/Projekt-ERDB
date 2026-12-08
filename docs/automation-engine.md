@@ -45,11 +45,14 @@ Command send behavior:
 - Successful sends raise `OnCommandSent`, which is what drives the Console view and the hunt counter.
 - Confirmed `rpg ...` replies raise `OnCommandConfirmed`, which is what drives tracked cooldown starts in the UI.
 
+Seasonal automation is described in [Christmas chimney automation](christmas-chimney.md)
+and [Christmas snowball fight](christmas-snowball-fight.md).
+
 Reaction behavior currently implemented:
 - `TEST` replies with a timestamp.
 - `BOT HELP` prints the work/farm help lines.
 - `STOP` stops timers.
-- `START` sends `rpg cd`, then waits for the cooldown snapshot and reinitializes scheduling from it.
+- A standalone player `START` sends `rpg cd`, then waits for the cooldown snapshot and reinitializes scheduling from it.
 - `CHANGE WORK ...` switches the work command and acknowledges the change.
 - `CHANGE FARM ...` switches the farm command and acknowledges the change.
 - `BOT FARMING` starts farm-only sending if farm is not already running.

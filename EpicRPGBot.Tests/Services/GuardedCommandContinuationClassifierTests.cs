@@ -10,11 +10,11 @@ namespace EpicRPGBot.Tests.Services
         public void TrainingPromptAttachedToGuardClear_CompletesTrainingCommand()
         {
             var reply = Snapshot(
-                "EPIC GUARD: Everything seems fine firendr, keep playing\n" +
-                "firendr earned 30,065 coins",
-                "EPIC GUARD: Everything seems fine firendr, keep playing\n" +
-                "firendr earned 30,065 coins\n" +
-                "firendr is training in the river!\n" +
+                "EPIC GUARD: Everything seems fine exampleplayer, keep playing\n" +
+                "exampleplayer earned 30,065 coins",
+                "EPIC GUARD: Everything seems fine exampleplayer, keep playing\n" +
+                "exampleplayer earned 30,065 coins\n" +
+                "exampleplayer is training in the river!\n" +
                 "What is the name of this fish? You have 15 seconds!");
 
             var isContinuation = GuardedCommandContinuationClassifier.IsInlineContinuation(
@@ -28,8 +28,8 @@ namespace EpicRPGBot.Tests.Services
         public void BareGuardClear_RequiresWaitingForEditedResult()
         {
             var reply = Snapshot(
-                "EPIC GUARD: Everything seems fine firendr, keep playing\n" +
-                "firendr earned 30,065 coins");
+                "EPIC GUARD: Everything seems fine exampleplayer, keep playing\n" +
+                "exampleplayer earned 30,065 coins");
 
             var isContinuation = GuardedCommandContinuationClassifier.IsInlineContinuation(
                 "rpg tr",
@@ -42,9 +42,9 @@ namespace EpicRPGBot.Tests.Services
         public void FarmResultAttachedToGuardClear_CompletesOriginalFarmCommand()
         {
             var reply = Snapshot(
-                "EPIC GUARD: Everything seems fine firendr, keep playing\n" +
-                "firendr earned 27,164 coins\n" +
-                "firendr plants seed in the ground...\n" +
+                "EPIC GUARD: Everything seems fine exampleplayer, keep playing\n" +
+                "exampleplayer earned 27,164 coins\n" +
+                "exampleplayer plants seed in the ground...\n" +
                 "55 carrot have grown from the seed\nEarned 138,226 XP");
 
             var isContinuation = GuardedCommandContinuationClassifier.IsInlineContinuation(
@@ -58,11 +58,11 @@ namespace EpicRPGBot.Tests.Services
         public void FindContinuation_ReturnsEditedClearMessage()
         {
             var initialClear = Snapshot(
-                "EPIC GUARD: Everything seems fine firendr, keep playing\n" +
-                "firendr earned 27,164 coins");
+                "EPIC GUARD: Everything seems fine exampleplayer, keep playing\n" +
+                "exampleplayer earned 27,164 coins");
             var editedClear = Snapshot(
                 initialClear.Text + "\n" +
-                "firendr plants seed in the ground...\n" +
+                "exampleplayer plants seed in the ground...\n" +
                 "55 carrot have grown from the seed");
 
             var continuation = GuardedCommandContinuationClassifier.FindContinuation(
@@ -76,10 +76,10 @@ namespace EpicRPGBot.Tests.Services
         [Theory]
         [InlineData(
             "rpg chainsaw",
-            "firendr is chopping with THREE CHAINSAW!!\nWOO! firendr got 78 SUPER log")]
+            "exampleplayer is chopping with THREE CHAINSAW!!\nWOO! exampleplayer got 78 SUPER log")]
         [InlineData(
             "rpg tr",
-            "firendr is training in the river!\nWhat is the name of this fish? You have 15 seconds!")]
+            "exampleplayer is training in the river!\nWhat is the name of this fish? You have 15 seconds!")]
         [InlineData(
             "rpg use time cookie",
             "You ate a time cookie and jumped 12 minute(s) ahead.")]
@@ -88,8 +88,8 @@ namespace EpicRPGBot.Tests.Services
             string resultText)
         {
             var clear = Snapshot(
-                "EPIC GUARD: Everything seems fine firendr, keep playing\n" +
-                "firendr earned 26,775 coins");
+                "EPIC GUARD: Everything seems fine exampleplayer, keep playing\n" +
+                "exampleplayer earned 26,775 coins");
             var commandResult = new DiscordMessageSnapshot("result-1", resultText);
 
             var continuation = GuardedCommandContinuationClassifier.FindContinuation(
@@ -104,11 +104,11 @@ namespace EpicRPGBot.Tests.Services
         public void FindContinuation_DoesNotTreatAnotherUsersMessageAsGroupedEpicResult()
         {
             var clear = Snapshot(
-                "EPIC GUARD: Everything seems fine firendr, keep playing");
+                "EPIC GUARD: Everything seems fine exampleplayer, keep playing");
             var playerMessage = new DiscordMessageSnapshot(
                 "player-1",
-                "firendr is chopping with THREE CHAINSAW!!",
-                "Firender");
+                "exampleplayer is chopping with THREE CHAINSAW!!",
+                "ExamplePlayer");
 
             var continuation = GuardedCommandContinuationClassifier.FindContinuation(
                 "rpg chainsaw",
@@ -122,7 +122,7 @@ namespace EpicRPGBot.Tests.Services
         public void TimeCookieReductionAttachedToGuardClear_CompletesCookieCommand()
         {
             var reply = Snapshot(
-                "EPIC GUARD: Everything seems fine firendr, keep playing\n" +
+                "EPIC GUARD: Everything seems fine exampleplayer, keep playing\n" +
                 "You ate a time cookie and jumped 12 minute(s) ahead.");
 
             var isContinuation = GuardedCommandContinuationClassifier.IsInlineContinuation(
@@ -136,8 +136,8 @@ namespace EpicRPGBot.Tests.Services
         public void CooldownSnapshotAttachedToGuardClear_CompletesCooldownCommand()
         {
             var reply = Snapshot(
-                "EPIC GUARD: Everything seems fine firendr, keep playing\n" +
-                "firendr's cooldowns\ntraining: 4m 20s");
+                "EPIC GUARD: Everything seems fine exampleplayer, keep playing\n" +
+                "exampleplayer's cooldowns\ntraining: 4m 20s");
 
             var isContinuation = GuardedCommandContinuationClassifier.IsInlineContinuation(
                 "rpg cd",

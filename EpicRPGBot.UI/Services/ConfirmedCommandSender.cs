@@ -54,12 +54,16 @@ namespace EpicRPGBot.UI.Services
             if (string.IsNullOrWhiteSpace(outgoing?.Id)) return new ConfirmedCommandSendResult(null, null, attempt);
             onOutgoingRegistered?.Invoke(outgoing);
             await _delay(PostOutgoingRegistrationDelayMs, cancellationToken);
-            var reply = await WaitForEpicReplyAsync(outgoing.Id, cancellationToken);
+            Func<DiscordMessageSnapshot, bool> matchesCommand = DiscordCommandSendPolicy.IsCooldownSnapshotCommand(command)
+                ? IsCooldownCommandReply
+                : null;
+            var reply = await WaitForEpicReplyAsync(outgoing.Id, matchesCommand, cancellationToken);
             return new ConfirmedCommandSendResult(outgoing, reply, attempt);
         }
 
         private async Task<DiscordMessageSnapshot> WaitForEpicReplyAsync(
-            string outgoingMessageId, CancellationToken cancellationToken)
+            string outgoingMessageId, Func<DiscordMessageSnapshot, bool> matchesCommand,
+            CancellationToken cancellationToken)
         {
             for (var waitedMs = 0; waitedMs < ReplyTimeoutMs; waitedMs += ReplyPollDelayMs)
             {
@@ -67,13 +71,22 @@ namespace EpicRPGBot.UI.Services
                 cancellationToken.ThrowIfCancellationRequested();
                 var reply = await _chatClient.GetEpicReplyAfterMessageAsync(outgoingMessageId);
                 cancellationToken.ThrowIfCancellationRequested();
-                if (DiscordCommandReplySelector.IsReplyFor(reply, outgoingMessageId)) return reply;
+                if (DiscordCommandReplySelector.IsReplyFor(reply, outgoingMessageId) &&
+                    (matchesCommand == null || matchesCommand(reply))) return reply;
                 var recentMessages = await _chatClient.GetRecentMessagesAsync(20);
                 cancellationToken.ThrowIfCancellationRequested();
-                reply = DiscordCommandReplySelector.SelectFirst(recentMessages, outgoingMessageId);
+                reply = DiscordCommandReplySelector.SelectFirst(recentMessages, outgoingMessageId, matchesCommand);
                 if (reply != null) return reply;
             }
             return null;
         }
+
+        private static bool IsCooldownCommandReply(DiscordMessageSnapshot reply) =>
+            ChristmasChimneyReplyParser.ReadCooldownOwner(reply) != null ||
+            ChristmasChimneyReplyParser.HasCooldownLine(reply) ||
+            GuardIncidentTracker.ContainsGuardPrompt(reply.Text) ||
+            GuardIncidentTracker.ContainsGuardPrompt(reply.RenderedText) ||
+            TrackedCommandResponseClassifier.IsPreviousCommandBusyReply(reply) ||
+            TrackedCommandResponseClassifier.TryParseWaitAtLeast(reply.Text, out _);
     }
 }

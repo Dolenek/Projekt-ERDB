@@ -62,6 +62,8 @@
     <Compile Include="BotEngine.Commands.cs" />
     <Compile Include="BotEngine.CommandRecovery.cs" />
     <Compile Include="BotEngine.CardHand.cs" />
+    <Compile Include="BotEngine.ChristmasChimney.cs" />
+    <Compile Include="BotEngine.ChristmasSnowball.cs" />
     <Compile Include="BotEngine.TrackedCommands.cs" />
     <Compile Include="BotEngine.Bunny.cs" />
     <Compile Include="BotEngine.Events.cs" />
@@ -78,6 +80,7 @@
     <Compile Include="Services\PuzzleImageSource.cs" />
     <Compile Include="Services\IPuzzleAnswerChatClient.cs" />
     <Compile Include="Services\DiscordChatClient.PuzzleAnswer.cs" />
+    <Compile Include="Services\DiscordChatClient.CommandSubmission.cs" />
     <Compile Include="BotEngine.Puzzle.cs" />
     <Compile Include="Puzzle\PuzzleAnswerResult.cs" />
     <Compile Include="Puzzle\PuzzleCatalogItem.cs" />
@@ -175,6 +178,10 @@
     <Compile Include="Services\DiscordCommandReplySelector.cs" />
     <Compile Include="Services\ConfirmedCommandSender.cs" />
     <Compile Include="Services\DiscordCommandSendPolicy.cs" />
+    <Compile Include="Services\ChristmasChimneyReplyParser.cs" />
+    <Compile Include="Services\ChristmasSnowballFightPrompt.cs" />
+    <Compile Include="Services\ChatStartRequest.cs" />
+    <Compile Include="Services\CommandSendPause.cs" />
     <Compile Include="Services\DiscordMessagePermalink.cs" />
     <Compile Include="Services\DiscordTabRoleCatalog.cs" />
     <Compile Include="Services\DiscordWebViewActivityReason.cs" />

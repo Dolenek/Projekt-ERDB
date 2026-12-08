@@ -34,7 +34,7 @@ public sealed class DuelIncomingMatchmakerTests
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => matchmaker.RunAsync(
             channels,
-            new DuelProfileContext("firendr", 142, "100", "self"),
+            new DuelProfileContext("exampleplayer", 142, "100", "self"),
             () => Task.CompletedTask,
             () => { resumeCount++; return Task.CompletedTask; },
             _ => { },
@@ -71,7 +71,7 @@ public sealed class DuelIncomingMatchmakerTests
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => matchmaker.RunAsync(
             channels,
-            new DuelProfileContext("firendr", 142, "100", "self"),
+            new DuelProfileContext("exampleplayer", 142, "100", "self"),
             () => Task.CompletedTask,
             () => Task.CompletedTask,
             _ => { },
@@ -108,7 +108,7 @@ public sealed class DuelIncomingMatchmakerTests
 
         var result = await matchmaker.RunAsync(
             channels,
-            new DuelProfileContext("firendr", 142, "100", "self"),
+            new DuelProfileContext("exampleplayer", 142, "100", "self"),
             () => Task.CompletedTask,
             () => Task.CompletedTask,
             _ => { },
@@ -138,8 +138,8 @@ public sealed class DuelIncomingMatchmakerTests
         DateTimeOffset timestamp)
     {
         if (message != "142 cf") return;
-        var requestText = "challenger — duel\nchallenger sent a Duel request to firendr.!\n" +
-                          "Will you accept, firendr ? yes/no";
+        var requestText = "challenger — duel\nchallenger sent a Duel request to exampleplayer.!\n" +
+                          "Will you accept, exampleplayer ? yes/no";
         client.MessagesByUrl[channel.Url].Add(DuelTestMessages.Message(
             "request",
             requestText,

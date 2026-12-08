@@ -117,6 +117,8 @@ namespace EpicRPGBot.UI
             });
             engine.OnCardHandInfo += (message, reference) =>
                 DispatchAccount(runtime, () => _log.Info("[card hand] " + message, reference));
+            engine.OnChristmasChimneyStuck += reference => DispatchAccount(runtime, () =>
+                _log.Warning("[christmas chimney] Command sending paused for five minutes.", reference));
             engine.OnCardHandAlert += (message, reference) => DispatchAccount(runtime, () =>
             {
                 _log.Warning("[card hand] " + message, reference);

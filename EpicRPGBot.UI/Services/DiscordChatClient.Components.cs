@@ -20,7 +20,7 @@ namespace EpicRPGBot.UI.Services
                 return false;
             }
 
-            cancellationToken.ThrowIfCancellationRequested();
+            await CommandPause.WaitAsync(cancellationToken);
 
             var escapedMessageId = messageId
                 .Replace("\\", "\\\\")
@@ -103,7 +103,7 @@ namespace EpicRPGBot.UI.Services
             var script = BuildLabeledButtonClickScript(messageId, label);
             for (var attempt = 0; attempt < 10; attempt++)
             {
-                cancellationToken.ThrowIfCancellationRequested();
+                await CommandPause.WaitAsync(cancellationToken);
                 var result = await _web.CoreWebView2.ExecuteScriptAsync(script);
                 if (string.Equals(result?.Trim(), "true", StringComparison.OrdinalIgnoreCase))
                 {

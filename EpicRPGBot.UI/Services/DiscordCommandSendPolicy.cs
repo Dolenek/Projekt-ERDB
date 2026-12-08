@@ -7,6 +7,9 @@ namespace EpicRPGBot.UI.Services
         private const string DungeonEntryCommand = "rpg dung";
         private const string DuelCommand = "rpg duel";
 
+        public static bool IsCooldownSnapshotCommand(string command) =>
+            string.Equals(NormalizeWhitespace(command), "rpg cd", StringComparison.OrdinalIgnoreCase);
+
         public static string GetOutgoingDetectionToken(string command)
         {
             var normalizedCommand = NormalizeWhitespace(command);
@@ -22,6 +25,7 @@ namespace EpicRPGBot.UI.Services
         {
             var normalizedCommand = NormalizeWhitespace(command);
             return !IsDungeonEntryCommand(normalizedCommand) && !IsDuelCommand(normalizedCommand) &&
+                !string.Equals(normalizedCommand, ChristmasChimneyReplyParser.Command, StringComparison.OrdinalIgnoreCase) &&
                 !normalizedCommand.StartsWith("rpg pets fusion ", StringComparison.OrdinalIgnoreCase) &&
                 !string.Equals(normalizedCommand, "rpg pets fusion", StringComparison.OrdinalIgnoreCase);
         }
