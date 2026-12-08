@@ -45,8 +45,9 @@ Command send behavior:
 - Successful sends raise `OnCommandSent`, which is what drives the Console view and the hunt counter.
 - Confirmed `rpg ...` replies raise `OnCommandConfirmed`, which is what drives tracked cooldown starts in the UI.
 
-Seasonal automation is described in [Christmas chimney automation](christmas-chimney.md)
-and [Christmas snowball fight](christmas-snowball-fight.md).
+Seasonal automation is described in [Christmas chimney automation](christmas-chimney.md),
+[Christmas snowball fight](christmas-snowball-fight.md), and
+[The Presentient encounter](christmas-presentient.md).
 
 Reaction behavior currently implemented:
 - `TEST` replies with a timestamp.

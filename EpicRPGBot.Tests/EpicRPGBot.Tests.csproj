@@ -88,6 +88,7 @@
     <Compile Include="..\EpicRPGBot.UI\Services\DiscordCommandSendPolicy.cs" Link="Services\DiscordCommandSendPolicy.cs" />
     <Compile Include="..\EpicRPGBot.UI\Services\ChristmasChimneyReplyParser.cs" Link="Services\ChristmasChimneyReplyParser.cs" />
     <Compile Include="..\EpicRPGBot.UI\Services\ChristmasSnowballFightPrompt.cs" Link="Services\ChristmasSnowballFightPrompt.cs" />
+    <Compile Include="..\EpicRPGBot.UI\Services\ChristmasPresentientPrompt.cs" Link="Services\ChristmasPresentientPrompt.cs" />
     <Compile Include="..\EpicRPGBot.UI\Services\ChatStartRequest.cs" Link="Services\ChatStartRequest.cs" />
     <Compile Include="..\EpicRPGBot.UI\Services\CommandSendPause.cs" Link="Services\CommandSendPause.cs" />
     <Compile Include="..\EpicRPGBot.UI\Services\DiscordMessagePermalink.cs" Link="Services\DiscordMessagePermalink.cs" />

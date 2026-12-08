@@ -20,6 +20,7 @@ Canonical pages:
 - [Cooldown management](docs/cooldown-management.md)
 - [Christmas chimney automation](docs/christmas-chimney.md)
 - [Christmas snowball fight](docs/christmas-snowball-fight.md)
+- [The Presentient encounter](docs/christmas-presentient.md)
 - [Training automation](docs/training-automation.md)
 - [Bunny automation](docs/bunny-automation.md)
 - [Pet automation](docs/pet-automation.md)

@@ -59,7 +59,7 @@ namespace EpicRPGBot.UI
                 return;
             }
 
-            if (TryHandleSnowballFight(snapshot) || !TryBeginReactiveHandling(snapshot))
+            if (TryHandleChristmasEvent(snapshot) || !TryBeginReactiveHandling(snapshot))
             {
                 _previousMessageText = msg;
                 return;

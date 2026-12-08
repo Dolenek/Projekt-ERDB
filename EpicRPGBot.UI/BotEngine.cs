@@ -135,7 +135,7 @@ namespace EpicRPGBot.UI
             ResetGuardMessageTracking();
             _interactivePromptGate.Reset();
             _messageReactionGate.Reset();
-            _snowballScanAfterId = null;
+            _christmasEventScanAfterId = null;
             _awaitingStartupCooldownSnapshot = true;
             _awaitingStartupMessageCutoff = true;
             _startupCutoffMessageId = string.Empty;
@@ -323,7 +323,7 @@ namespace EpicRPGBot.UI
                 ProcessObservedSnapshot(snapshot, true);
             }
 
-            ObserveRecentSnowballPrompts(snapshots);
+            ObserveRecentChristmasEvents(snapshots);
         }
 
         private static string NormalizeWorkCommand(string workCommand)
@@ -340,7 +340,7 @@ namespace EpicRPGBot.UI
             }
 
             _startupCutoffMessageId = messageId;
-            _snowballScanAfterId = messageId;
+            _christmasEventScanAfterId = messageId;
             _awaitingStartupMessageCutoff = false;
         }
 
@@ -356,7 +356,7 @@ namespace EpicRPGBot.UI
             if (!string.IsNullOrWhiteSpace(messageId))
             {
                 _startupCutoffMessageId = messageId;
-                if (string.IsNullOrEmpty(_snowballScanAfterId)) _snowballScanAfterId = messageId;
+                if (string.IsNullOrEmpty(_christmasEventScanAfterId)) _christmasEventScanAfterId = messageId;
             }
 
             _awaitingStartupMessageCutoff = false;

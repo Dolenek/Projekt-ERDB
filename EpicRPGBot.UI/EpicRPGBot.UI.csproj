@@ -63,7 +63,7 @@
     <Compile Include="BotEngine.CommandRecovery.cs" />
     <Compile Include="BotEngine.CardHand.cs" />
     <Compile Include="BotEngine.ChristmasChimney.cs" />
-    <Compile Include="BotEngine.ChristmasSnowball.cs" />
+    <Compile Include="BotEngine.ChristmasEvents.cs" />
     <Compile Include="BotEngine.TrackedCommands.cs" />
     <Compile Include="BotEngine.Bunny.cs" />
     <Compile Include="BotEngine.Events.cs" />
@@ -180,6 +180,7 @@
     <Compile Include="Services\DiscordCommandSendPolicy.cs" />
     <Compile Include="Services\ChristmasChimneyReplyParser.cs" />
     <Compile Include="Services\ChristmasSnowballFightPrompt.cs" />
+    <Compile Include="Services\ChristmasPresentientPrompt.cs" />
     <Compile Include="Services\ChatStartRequest.cs" />
     <Compile Include="Services\CommandSendPause.cs" />
     <Compile Include="Services\DiscordMessagePermalink.cs" />
