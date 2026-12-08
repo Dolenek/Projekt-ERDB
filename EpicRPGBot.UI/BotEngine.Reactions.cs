@@ -16,7 +16,7 @@ namespace EpicRPGBot.UI
             Action<DiscordMessageSnapshot> onOutgoing = logOutgoing
                 ? outgoing => OnCommandSent?.Invoke(reply, outgoing)
                 : null;
-            _ = SendRawWithGlobalCooldownAsync(reply, onOutgoingRegistered: onOutgoing);
+            _ = SendRawWithGlobalCooldownAsync(reply, onOutgoingRegistered: onOutgoing, eventReply: true);
         }
     }
 }

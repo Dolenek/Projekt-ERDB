@@ -185,7 +185,7 @@ namespace EpicRPGBot.UI.Services
                 await _web.CoreWebView2.CallDevToolsProtocolMethodAsync("Input.dispatchKeyEvent", escapeUp);
                 await Task.Delay(50);
                 cancellationToken.ThrowIfCancellationRequested();
-                if (IsCommandPaused) return false;
+                if (ShouldYieldComposer) return false;
                 await _web.CoreWebView2.CallDevToolsProtocolMethodAsync("Input.dispatchKeyEvent", keyDown);
                 await _web.CoreWebView2.CallDevToolsProtocolMethodAsync("Input.dispatchKeyEvent", keyUp);
                 return true;

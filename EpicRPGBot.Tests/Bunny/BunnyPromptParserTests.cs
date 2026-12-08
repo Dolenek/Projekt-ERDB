@@ -42,7 +42,7 @@ namespace EpicRPGBot.Tests.Bunny
         public void Parse_ReturnsStats_ForCatPetPrompt()
         {
             var result = _parser.Parse(
-                "SUDDENLY, A CAT TIER IS APPROACHING friendr\nHappiness: 64\nHunger: 50\nUse \"info\" to get information about pets");
+                "SUDDENLY, A CAT TIER IS APPROACHING examplepetowner\nHappiness: 64\nHunger: 50\nUse \"info\" to get information about pets");
 
             Assert.True(result.IsBunnyPrompt);
             Assert.True(result.HasReadableStats);
@@ -54,7 +54,7 @@ namespace EpicRPGBot.Tests.Bunny
         public void Parse_ReturnsStats_ForDragonPetPrompt()
         {
             var result = _parser.Parse(
-                "SUDDENLY, A DRAGON TIER IS APPROACHING friendr\nHappiness: 34\nHunger: 53\nUse \"info\" to get information about pets");
+                "SUDDENLY, A DRAGON TIER IS APPROACHING examplepetowner\nHappiness: 34\nHunger: 53\nUse \"info\" to get information about pets");
 
             Assert.True(result.IsBunnyPrompt);
             Assert.True(result.HasReadableStats);
@@ -66,7 +66,7 @@ namespace EpicRPGBot.Tests.Bunny
         public void Parse_ReturnsStats_ForDragonTierTwoPetPrompt()
         {
             var result = _parser.Parse(
-                "SUDDENLY, A DRAGON TIER II IS APPROACHING friendr\nHappiness: 80\nHunger: 0\nUse \"info\" to get information about pets");
+                "SUDDENLY, A DRAGON TIER II IS APPROACHING examplepetowner\nHappiness: 80\nHunger: 0\nUse \"info\" to get information about pets");
 
             Assert.True(result.IsBunnyPrompt);
             Assert.True(result.HasReadableStats);
@@ -78,7 +78,7 @@ namespace EpicRPGBot.Tests.Bunny
         public void Parse_RejectsPetMessagesWithoutPetFooter()
         {
             var result = _parser.Parse(
-                "SUDDENLY, A DOG TIER IS APPROACHING friendr\nHappiness: 40\nHunger: 30");
+                "SUDDENLY, A DOG TIER IS APPROACHING examplepetowner\nHappiness: 40\nHunger: 30");
 
             Assert.False(result.IsBunnyPrompt);
             Assert.False(result.HasReadableStats);

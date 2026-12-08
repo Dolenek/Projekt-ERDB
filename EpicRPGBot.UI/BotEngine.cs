@@ -24,7 +24,7 @@ namespace EpicRPGBot.UI
         private readonly MessageReactionGate _messageReactionGate = new MessageReactionGate();
         private readonly TrackedCommandScheduler _scheduler;
         private readonly CommandSendPause _commandPause;
-        private readonly SemaphoreSlim _sendGate = new SemaphoreSlim(1, 1);
+        private readonly BotSendLane _sendGate = new BotSendLane();
         private readonly CancellationTokenSource _stopCancellation = new CancellationTokenSource();
         private readonly BunnyPromptParser _bunnyPromptParser = new BunnyPromptParser();
         private readonly BunnyCatchPlanBuilder _bunnyCatchPlanBuilder = new BunnyCatchPlanBuilder();

@@ -136,56 +136,11 @@ namespace EpicRPGBot.UI
             bool allowDuringInteractivePrompt = false,
             Action<GuardedCommandRecoveryRegistration> onGuardDetected = null)
         {
-            while (true)
-            {
-                if (ReportBlockedOutgoingForGuard(text, allowDuringGuard))
-                {
-                    return new ConfirmedCommandSendResult(null, null, 0);
-                }
-
-                if (!await WaitForInteractivePromptWindowAsync(allowDuringInteractivePrompt))
-                {
-                    return new ConfirmedCommandSendResult(null, null, 0);
-                }
-
-                try
-                {
-                    await _sendGate.WaitAsync(_stopCancellation.Token);
-                }
-                catch (OperationCanceledException)
-                {
-                    return new ConfirmedCommandSendResult(null, null, 0);
-                }
-
-                if (ShouldBlockOutgoingForGuard(allowDuringGuard))
-                {
-                    _sendGate.Release();
-                    ReportSolverInfo($"Blocked '{text}' while EPIC GUARD incident is active.");
-                    return new ConfirmedCommandSendResult(null, null, 0);
-                }
-
-                if (allowDuringInteractivePrompt || !IsInteractivePromptPending())
-                {
-                    break;
-                }
-
-                _sendGate.Release();
-            }
+            if (!await EnterSendLaneAsync(text, allowDuringGuard, allowDuringInteractivePrompt))
+                return new ConfirmedCommandSendResult(null, null, 0);
 
             try
             {
-                if (ReportBlockedOutgoingForGuard(text, allowDuringGuard))
-                {
-                    return new ConfirmedCommandSendResult(null, null, 0);
-                }
-
-                await RespectMinimumCommandGapAsync();
-
-                if (ReportBlockedOutgoingForGuard(text, allowDuringGuard))
-                {
-                    return new ConfirmedCommandSendResult(null, null, 0);
-                }
-
                 var isChimneyCommand = string.Equals(text, ChristmasChimneyReplyParser.Command, StringComparison.OrdinalIgnoreCase);
                 if (isChimneyCommand && _chimneySendPending && !CanSendScheduledChristmasChimney())
                     return new ConfirmedCommandSendResult(null, null, 0);
@@ -241,58 +196,13 @@ namespace EpicRPGBot.UI
         private async Task<bool> SendRawWithGlobalCooldownAsync(
             string text,
             bool allowDuringGuard = false,
-            Action<DiscordMessageSnapshot> onOutgoingRegistered = null)
+            Action<DiscordMessageSnapshot> onOutgoingRegistered = null,
+            bool eventReply = false)
         {
-            while (true)
-            {
-                if (ReportBlockedOutgoingForGuard(text, allowDuringGuard))
-                {
-                    return false;
-                }
-
-                if (!await WaitForInteractivePromptWindowAsync())
-                {
-                    return false;
-                }
-
-                try
-                {
-                    await _sendGate.WaitAsync(_stopCancellation.Token);
-                }
-                catch (OperationCanceledException)
-                {
-                    return false;
-                }
-
-                if (ShouldBlockOutgoingForGuard(allowDuringGuard))
-                {
-                    _sendGate.Release();
-                    ReportSolverInfo($"Blocked '{text}' while EPIC GUARD incident is active.");
-                    return false;
-                }
-
-                if (!IsInteractivePromptPending())
-                {
-                    break;
-                }
-
-                _sendGate.Release();
-            }
+            if (!await EnterSendLaneAsync(text, allowDuringGuard, eventReply: eventReply)) return false;
 
             try
             {
-                if (ReportBlockedOutgoingForGuard(text, allowDuringGuard))
-                {
-                    return false;
-                }
-
-                await RespectMinimumCommandGapAsync();
-
-                if (ReportBlockedOutgoingForGuard(text, allowDuringGuard))
-                {
-                    return false;
-                }
-
                 var outgoing = await _chatClient.SendMessageAndWaitForOutgoingAsync(text, _stopCancellation.Token);
                 if (outgoing != null)
                 {

@@ -40,11 +40,11 @@ public sealed class DiscordPetGatewayTests
     }
 
     [Theory]
-    [InlineData("someone else", "friendr")]
+    [InlineData("someone else", "examplepetowner")]
     [InlineData("EPIC RPG", "another player")]
     public async Task RejectsWrongAuthorOrOwner(string author, string owner)
     {
-        var client = new FakePetChatClient { Current = new("1", Page(Entry("A"), 1).Replace("friendr", owner), author) };
+        var client = new FakePetChatClient { Current = new("1", Page(Entry("A"), 1).Replace("examplepetowner", owner), author) };
         await Assert.ThrowsAsync<InvalidOperationException>(() => Gateway(client).LoadAsync(default));
     }
 
@@ -59,7 +59,7 @@ public sealed class DiscordPetGatewayTests
         var gateway = new DiscordPetGateway(client, (command, token) => {
             sends++;
             return Task.FromResult(new ConfirmedCommandSendResult(new("0", command), client.Current, 1));
-        }, "friendr");
+        }, "examplepetowner");
         await Assert.ThrowsAsync<InvalidOperationException>(() => gateway.FuseAsync(new PetFusionStep { Parents = new[] { Pet("A"), Pet("B") } }));
         Assert.Equal(1, sends);
     }
@@ -73,10 +73,10 @@ public sealed class DiscordPetGatewayTests
     [Fact]
     public async Task RecognizedFusionReplyAllowsInventoryReconciliation()
     {
-        var client = new FakePetChatClient { Current = new("1", "friendr — pets\nYou have got a new pet!\nID: J\nCat — TIER VI\nFast [F]\nHappy [F]", "EPIC RPG") };
+        var client = new FakePetChatClient { Current = new("1", "examplepetowner — pets\nYou have got a new pet!\nID: J\nCat — TIER VI\nFast [F]\nHappy [F]", "EPIC RPG") };
         await Gateway(client).FuseAsync(new PetFusionStep { Parents = new[] { Pet("A"), Pet("B") } });
     }
 
     private static DiscordPetGateway Gateway(FakePetChatClient client) => new(client,
-        (command, token) => Task.FromResult(new ConfirmedCommandSendResult(new("0", command), client.Current, 1)), "friendr");
+        (command, token) => Task.FromResult(new ConfirmedCommandSendResult(new("0", command), client.Current, 1)), "examplepetowner");
 }

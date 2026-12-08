@@ -169,10 +169,10 @@ namespace EpicRPGBot.Tests.Dungeon
                     "m1",
                     "Dungeon 9 with eternal partner commands",
                     "Army Helper",
-                    "@Jpack " + DungeonTestData.TestDisplayMention + " Your dungeon is ready.\nPlayers listed:\n@Jpack - jpack2552\n" + DungeonTestData.TestDisplayMention + " - " + DungeonTestData.TestPlayerName + "\nRecommended trades",
+                    "@ExamplePartner " + DungeonTestData.TestDisplayMention + " Your dungeon is ready.\nPlayers listed:\n@ExamplePartner - examplepartner1234\n" + DungeonTestData.TestDisplayMention + " - " + DungeonTestData.TestPlayerName + "\nRecommended trades",
                     mentions: new[]
                     {
-                        new DiscordMessageMention("@Jpack", "111"),
+                        new DiscordMessageMention("@ExamplePartner", "111"),
                         new DiscordMessageMention(DungeonTestData.TestDisplayMention, "222")
                     })
             };
@@ -180,7 +180,7 @@ namespace EpicRPGBot.Tests.Dungeon
             var partner = parser.FindPartnerMention(snapshots, DungeonTestData.TestPlayerName);
 
             Assert.NotNull(partner);
-            Assert.Equal("@Jpack", partner.Label);
+            Assert.Equal("@ExamplePartner", partner.Label);
             Assert.Equal("111", partner.UserId);
         }
 
@@ -194,16 +194,16 @@ namespace EpicRPGBot.Tests.Dungeon
                     "m1",
                     "Dungeon 9 with eternal partner commands",
                     "Army Helper",
-                    "@Jpack " + DungeonTestData.TestDisplayMention + " Your dungeon is ready.\nPlayers listed:\n@Jpack - jpack2552\n" + DungeonTestData.TestDisplayMention + " - " + DungeonTestData.TestPlayerName + "\nRecommended trades")
+                    "@ExamplePartner " + DungeonTestData.TestDisplayMention + " Your dungeon is ready.\nPlayers listed:\n@ExamplePartner - examplepartner1234\n" + DungeonTestData.TestDisplayMention + " - " + DungeonTestData.TestPlayerName + "\nRecommended trades")
             };
 
             var partner = parser.FindPartnerMention(snapshots, DungeonTestData.TestPlayerName);
 
             Assert.NotNull(partner);
-            Assert.Equal("@Jpack", partner.Label);
+            Assert.Equal("@ExamplePartner", partner.Label);
             Assert.Equal(string.Empty, partner.UserId);
-            Assert.Equal("Jpack", partner.CommandToken);
-            Assert.Equal("jpack2552", partner.AlternateCommandToken);
+            Assert.Equal("ExamplePartner", partner.CommandToken);
+            Assert.Equal("examplepartner1234", partner.AlternateCommandToken);
         }
 
         [Fact]
@@ -216,15 +216,15 @@ namespace EpicRPGBot.Tests.Dungeon
                     "m1",
                     "Dungeon 6 commands",
                     "Army Helper",
-                    "Dungeon 6 commands\nPlayers listed:\n" + DungeonTestData.TestDisplayMention + " - " + DungeonTestData.TestPlayerName + "\n@𝓓𝖊𝖘𝖒𝖔𝖓𝖉 - lifegoesonwithyou\nRecommended trades")
+                    "Dungeon 6 commands\nPlayers listed:\n" + DungeonTestData.TestDisplayMention + " - " + DungeonTestData.TestPlayerName + "\n@𝓔𝔁𝓪𝓶𝓹𝓵𝓮𝓟𝓪𝓻𝓽𝓷𝓮𝓻 - example_styled_partner\nRecommended trades")
             };
 
             var partner = parser.FindPartnerMention(snapshots, DungeonTestData.TestPlayerName);
 
             Assert.NotNull(partner);
-            Assert.Equal("@𝓓𝖊𝖘𝖒𝖔𝖓𝖉", partner.Label);
+            Assert.Equal("@𝓔𝔁𝓪𝓶𝓹𝓵𝓮𝓟𝓪𝓻𝓽𝓷𝓮𝓻", partner.Label);
             Assert.Equal(string.Empty, partner.UserId);
-            Assert.Equal("lifegoesonwithyou", partner.CommandToken);
+            Assert.Equal("example_styled_partner", partner.CommandToken);
             Assert.Equal(string.Empty, partner.AlternateCommandToken);
         }
 
@@ -241,7 +241,7 @@ namespace EpicRPGBot.Tests.Dungeon
                 var result = await workflow.RunAsync(_ => { }, CancellationToken.None);
 
                 Assert.True(result.Completed);
-                Assert.Contains("rpg dung @lifegoesonwithyou", chatClient.SentCommands);
+                Assert.Contains("rpg dung @example_styled_partner", chatClient.SentCommands);
             }
             finally
             {
@@ -262,8 +262,8 @@ namespace EpicRPGBot.Tests.Dungeon
                 var result = await workflow.RunAsync(_ => { }, CancellationToken.None);
 
                 Assert.True(result.Completed);
-                Assert.Contains("rpg dung @Prathamm", chatClient.SentCommands);
-                Assert.DoesNotContain("rpg dung @patham_0803", chatClient.SentCommands);
+                Assert.Contains("rpg dung @ExampleHandle", chatClient.SentCommands);
+                Assert.DoesNotContain("rpg dung @example_tag_1234", chatClient.SentCommands);
             }
             finally
             {

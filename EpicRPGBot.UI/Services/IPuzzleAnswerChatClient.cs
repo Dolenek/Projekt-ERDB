@@ -6,6 +6,7 @@ namespace EpicRPGBot.UI.Services
 {
     public interface IPuzzleAnswerChatClient
     {
-        Task<bool> SendPuzzleAnswerOnceAsync(string answer, Func<bool> incidentIsCurrent, CancellationToken cancellationToken);
+        Task<bool> SendPuzzleAnswerOnceAsync(string answer, Func<bool> incidentIsCurrent,
+            Func<CancellationToken, Task> waitForSendGapAsync, CancellationToken cancellationToken);
     }
 }

@@ -19,7 +19,7 @@ internal sealed class FakePetChatClient : IDiscordChatClient
     public Task<DiscordMessageSnapshot> GetEpicReplyAfterMessageAsync(string outgoingMessageId) => Task.FromResult(Current);
     public Task<bool> OpenDirectMessageAsync(string conversationName, CancellationToken cancellationToken = default) => Task.FromResult(false);
     public Task<DiscordMessageSnapshot> SendMessageAndWaitForOutgoingAsync(string message, CancellationToken cancellationToken = default) =>
-        Task.FromResult(new DiscordMessageSnapshot("0", message, "friendr"));
+        Task.FromResult(new DiscordMessageSnapshot("0", message, "examplepetowner"));
     public Task<bool> SendMessageAsync(string message, CancellationToken cancellationToken = default) => Task.FromResult(true);
     public Task<bool> ClickMessageButtonAsync(string messageId, int rowIndex, int columnIndex, CancellationToken cancellationToken = default)
     {

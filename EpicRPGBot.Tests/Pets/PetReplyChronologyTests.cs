@@ -32,7 +32,7 @@ public sealed class PetReplyChronologyTests
             sends++;
             return Task.FromResult(new ConfirmedCommandSendResult(new(Outgoing, command),
                 new(Stale, Page(Entry("B"), 1), "EPIC RPGVerified AppAPP"), 1));
-        }, "friendr");
+        }, "examplepetowner");
         var inventory = await gateway.LoadAsync(default);
         Assert.Equal("A", Assert.Single(inventory.Pets).Id);
         Assert.Equal(1, sends);

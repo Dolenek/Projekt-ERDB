@@ -6,9 +6,10 @@ namespace EpicRPGBot.UI.Services
 {
     public sealed partial class DiscordChatClient
     {
-        private readonly SemaphoreSlim _composerGate = new SemaphoreSlim(1, 1);
+        private readonly BotSendLane _composerGate = new BotSendLane();
 
-        private bool IsCommandPaused => CommandPause.GetRemaining(DateTimeOffset.UtcNow) > TimeSpan.Zero;
+        private bool ShouldYieldComposer => _composerGate.HasWaitingPriority ||
+            CommandPause.GetRemaining(DateTimeOffset.UtcNow) > TimeSpan.Zero;
 
         private async Task<bool?> SubmitCommandAsync(string text, bool useFallback, CancellationToken cancellationToken)
         {
@@ -19,15 +20,15 @@ namespace EpicRPGBot.UI.Services
                 await _composerGate.WaitAsync(cancellationToken);
                 try
                 {
-                    if (IsCommandPaused) continue;
+                    if (ShouldYieldComposer) continue;
                     if (useFallback) await ClearComposerAsync();
                     if (!await FocusComposerAsync(cancellationToken)) return null;
-                    if (IsCommandPaused) continue;
+                    if (ShouldYieldComposer) continue;
 
                     if (useFallback) return await SendWithExecCommandFallbackAsync(text);
                     if (await SendWithDevToolsAsync(text, cancellationToken)) return true;
                     await ClearComposerAsync();
-                    if (!IsCommandPaused) return false;
+                    if (!ShouldYieldComposer) return false;
                 }
                 finally
                 {

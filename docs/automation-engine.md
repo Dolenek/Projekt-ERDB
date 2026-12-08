@@ -29,6 +29,7 @@ Timer behavior:
 Command send behavior:
 - Commands are sent through the bot tab chat client.
 - All bot-originated sends share one global send lane with a 1-second gap between commands.
+- Event replies take the next send slot ahead of queued commands. Before a regular send, the engine checks recent messages for prompts that arrived while the command was waiting.
 - `rpg ...` commands are not considered complete when the composer clears; the bot waits for the outgoing command to appear in chat and then for a newer reply authored by `EPIC RPG` before the next command can enter the lane.
 - Real command sends retry up to 3 times when outgoing registration or the EPIC RPG reply is missing, and later `rpg ...` commands stay blocked behind that retry loop.
 - If an observed EPIC RPG reply says `end your previous command`, the engine stops immediately instead of continuing to queue automation behind a stuck command state.

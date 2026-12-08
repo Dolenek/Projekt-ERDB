@@ -7,7 +7,7 @@ namespace EpicRPGBot.Tests.Services
     {
         [Theory]
         [InlineData("rpg dung <@123456>")]
-        [InlineData("rpg dung @so.over.it")]
+        [InlineData("rpg dung @example.partner")]
         [InlineData("  RPG   DUNG   @partner  ")]
         public void DungeonEntry_UsesStableRenderedTextToken(string command)
         {

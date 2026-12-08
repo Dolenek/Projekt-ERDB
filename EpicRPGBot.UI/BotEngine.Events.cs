@@ -114,23 +114,23 @@ namespace EpicRPGBot.UI
             }
             else if (msg.IndexOf("You were about to hunt a defenseless monster, but then you notice a zombie horde coming your way", StringComparison.OrdinalIgnoreCase) >= 0)
             {
-                _ = SendRawWithGlobalCooldownAsync("fight");
+                SendEventReply("fight");
             }
             else if (msg.IndexOf("megarace boost", StringComparison.OrdinalIgnoreCase) >= 0)
             {
-                _ = SendRawWithGlobalCooldownAsync("yes");
+                SendEventReply("yes");
             }
             else if (msg.IndexOf("AN EPIC TREE HAS JUST GROWN", StringComparison.OrdinalIgnoreCase) >= 0)
             {
-                _ = SendRawWithGlobalCooldownAsync("CUT");
+                SendEventReply("CUT");
             }
             else if (msg.IndexOf("A MEGALODON HAS SPAWNED IN THE RIVER", StringComparison.OrdinalIgnoreCase) >= 0)
             {
-                _ = SendRawWithGlobalCooldownAsync("LURE");
+                SendEventReply("LURE");
             }
             else if (msg.IndexOf("IT'S RAINING COINS", StringComparison.OrdinalIgnoreCase) >= 0)
             {
-                _ = SendRawWithGlobalCooldownAsync("CATCH");
+                SendEventReply("CATCH");
             }
             else if (msg.IndexOf("God accidentally dropped an EPIC coin", StringComparison.OrdinalIgnoreCase) >= 0)
             {
@@ -146,11 +146,11 @@ namespace EpicRPGBot.UI
             }
             else if (msg.IndexOf("A LOOTBOX SUMMONING HAS", StringComparison.OrdinalIgnoreCase) >= 0)
             {
-                _ = SendAndEmitAsync("SUMMON");
+                SendEventReply("SUMMON", logOutgoing: true);
             }
             else if (msg.IndexOf("A LEGENDARY BOSS JUST SPAWNED", StringComparison.OrdinalIgnoreCase) >= 0)
             {
-                _ = SendAndEmitAsync("TIME TO FIGHT");
+                SendEventReply("TIME TO FIGHT", logOutgoing: true);
             }
 
             _previousMessageText = msg;

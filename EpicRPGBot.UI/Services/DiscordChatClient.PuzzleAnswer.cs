@@ -8,10 +8,16 @@ namespace EpicRPGBot.UI.Services
     public sealed partial class DiscordChatClient : IPuzzleAnswerChatClient
     {
         public async Task<bool> SendPuzzleAnswerOnceAsync(string answer,
-            Func<bool> incidentIsCurrent, CancellationToken cancellationToken)
+            Func<bool> incidentIsCurrent, Func<CancellationToken, Task> waitForSendGapAsync,
+            CancellationToken cancellationToken)
         {
-            await _composerGate.WaitAsync(cancellationToken);
-            try { return await SubmitPuzzleAnswerAsync(answer, incidentIsCurrent, cancellationToken); }
+            await _composerGate.WaitAsync(cancellationToken, priority: true);
+            try
+            {
+                if (!incidentIsCurrent()) return false;
+                await waitForSendGapAsync(cancellationToken);
+                return await SubmitPuzzleAnswerAsync(answer, incidentIsCurrent, cancellationToken);
+            }
             finally { _composerGate.Release(); }
         }
 
@@ -22,16 +28,27 @@ namespace EpicRPGBot.UI.Services
             if (!await FocusComposerAsync(cancellationToken)) return false;
             cancellationToken.ThrowIfCancellationRequested();
             if (!incidentIsCurrent()) return false;
-            await _web.CoreWebView2.CallDevToolsProtocolMethodAsync("Input.insertText",
-                JsonSerializer.Serialize(new { text = answer }));
-            await DispatchPuzzleKeyAsync("Escape", 27, "keyDown");
-            await DispatchPuzzleKeyAsync("Escape", 27, "keyUp");
-            cancellationToken.ThrowIfCancellationRequested();
-            if (!incidentIsCurrent()) return false;
-            // Once Enter is dispatched, never retry: a delayed receipt is not proof of failure.
-            await DispatchPuzzleKeyAsync("Enter", 13, "keyDown");
-            await DispatchPuzzleKeyAsync("Enter", 13, "keyUp");
-            return true;
+
+            var submitting = false;
+            try
+            {
+                await _web.CoreWebView2.CallDevToolsProtocolMethodAsync("Input.insertText",
+                    JsonSerializer.Serialize(new { text = answer }));
+                await DispatchPuzzleKeyAsync("Escape", 27, "keyDown");
+                await DispatchPuzzleKeyAsync("Escape", 27, "keyUp");
+                cancellationToken.ThrowIfCancellationRequested();
+                if (!incidentIsCurrent()) return false;
+
+                // Once Enter is dispatched, never retry: a delayed receipt is not proof of failure.
+                submitting = true;
+                await DispatchPuzzleKeyAsync("Enter", 13, "keyDown");
+                await DispatchPuzzleKeyAsync("Enter", 13, "keyUp");
+                return true;
+            }
+            finally
+            {
+                if (!submitting) await ClearComposerAsync();
+            }
         }
 
         private Task<string> DispatchPuzzleKeyAsync(string key, int keyCode, string eventType)

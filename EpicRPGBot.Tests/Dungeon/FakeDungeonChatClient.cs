@@ -16,11 +16,11 @@ namespace EpicRPGBot.Tests.Dungeon
 
     internal sealed class FakeDungeonChatClient : IDiscordChatClient
     {
-        private const string PlainPartnerMention = "@Prathamm";
-        private const string PlainPartnerHandle = "Prathamm";
-        private const string PlainPartnerPlayerTag = "patham_0803";
-        private const string StylizedPartnerMention = "@𝓓𝖊𝖘𝖒𝖔𝖓𝖉";
-        private const string StylizedPartnerPlayerTag = "lifegoesonwithyou";
+        private const string PlainPartnerMention = "@ExampleHandle";
+        private const string PlainPartnerHandle = "ExampleHandle";
+        private const string PlainPartnerPlayerTag = "example_tag_1234";
+        private const string StylizedPartnerMention = "@𝓔𝔁𝓪𝓶𝓹𝓵𝓮𝓟𝓪𝓻𝓽𝓷𝓮𝓻";
+        private const string StylizedPartnerPlayerTag = "example_styled_partner";
         private const string ArmyHelperDm = "army-helper-dm";
         private const string DungeonChannel = "dungeon-channel";
         private const string HomeUrl = "https://discord.com/channels/@me";

@@ -60,6 +60,7 @@
     <Compile Include="Automation\AutomationOptions.cs" />
     <Compile Include="Automation\AutomationRuntime.cs" />
     <Compile Include="BotEngine.Commands.cs" />
+    <Compile Include="BotEngine.SendLane.cs" />
     <Compile Include="BotEngine.CommandRecovery.cs" />
     <Compile Include="BotEngine.CardHand.cs" />
     <Compile Include="BotEngine.ChristmasChimney.cs" />
@@ -183,6 +184,7 @@
     <Compile Include="Services\ChristmasPresentientPrompt.cs" />
     <Compile Include="Services\ChatStartRequest.cs" />
     <Compile Include="Services\CommandSendPause.cs" />
+    <Compile Include="Services\BotSendLane.cs" />
     <Compile Include="Services\DiscordMessagePermalink.cs" />
     <Compile Include="Services\DiscordTabRoleCatalog.cs" />
     <Compile Include="Services\DiscordWebViewActivityReason.cs" />
