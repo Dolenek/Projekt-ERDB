@@ -7,44 +7,64 @@ namespace EpicRPGBot.UI.Pets
     public static class PetIdentityMapper
     {
         // IDs are display addresses, never persistent identity. Ambiguous groups fail closed.
-        public static PetRecord Remap(PetInventory before, PetInventory after, PetFusionRequest request,
-            IReadOnlyList<PetRecord> consumed = null)
+        public static void Remap(PetInventory before, PetInventory after, PetFusionRequest request)
+        {
+            ValidateInventoryChange(before, after, before.Pets.Count);
+            RemapSurvivors(before.Pets, after.Pets, request);
+        }
+
+        public static PetRecord ReconcileFusion(PetInventory before, PetInventory after, PetFusionRequest request,
+            IReadOnlyList<PetRecord> consumed, PetFusionResult fusion)
+        {
+            ValidateInventoryChange(before, after, before.Pets.Count - consumed.Count + 1);
+            var result = FindResult(after, consumed, fusion);
+            var targetConsumed = consumed.Any(p => p.Id == request.TargetId);
+
+            // Reserve the reported result before comparing survivors. A result can have
+            // exactly the same fingerprint as a pet that survived the fusion.
+            RemapSurvivors(before.Pets.Except(consumed), after.Pets.Where(p => p != result), request);
+            if (targetConsumed) request.TargetId = result.Id;
+            else request.MaterialIds.Add(result.Id);
+            return result;
+        }
+
+        private static void ValidateInventoryChange(PetInventory before, PetInventory after, int expectedCount)
         {
             if (!before.Complete || !after.Complete || before.Owner != after.Owner)
                 throw new InvalidOperationException("Inventory owner changed or inventory is incomplete.");
-            consumed = consumed ?? Array.Empty<PetRecord>();
-            var survivors = before.Pets.Except(consumed).ToArray();
-            if (after.Pets.Count != survivors.Length + (consumed.Count > 0 ? 1 : 0))
-                throw new InvalidOperationException("Unexpected pet count; fusion outcome is unresolved.");
+            if (after.Pets.Count != expectedCount)
+                throw new InvalidOperationException("Unexpected pet count. Refresh the inventory and review your selection.");
+        }
+
+        private static void RemapSurvivors(IEnumerable<PetRecord> previous, IEnumerable<PetRecord> refreshed,
+            PetFusionRequest request)
+        {
             var mappings = new Dictionary<string, string>();
-            var remaining = after.Pets.ToList();
-            foreach (var group in survivors.GroupBy(p => p.Fingerprint))
+            var received = refreshed.ToLookup(p => p.Fingerprint);
+            foreach (var group in previous.GroupBy(p => p.Fingerprint))
             {
-                var matches = remaining.Where(p => p.Fingerprint == group.Key).ToArray();
-                if (matches.Length != group.Count()) throw Ambiguous();
                 var oldPets = group.ToArray();
+                var matches = received[group.Key].ToArray();
+                if (matches.Length != oldPets.Length)
+                    throw new InvalidOperationException("Inventory changed unexpectedly. Refresh and review the pet assignments.");
                 if (oldPets.Length > 1 && oldPets.Select(p => SelectionKey(p, request)).Distinct().Count() != 1)
                     throw Ambiguous();
                 if (oldPets.Length > 1 && oldPets.Any(p => p.Id == request.TargetId)) throw Ambiguous();
                 for (var index = 0; index < oldPets.Length; index++) mappings[oldPets[index].Id] = matches[index].Id;
-                remaining.RemoveAll(p => p.Fingerprint == group.Key);
             }
-            var result = consumed.Count > 0 ? ValidateResult(remaining, consumed) : null;
             request.LockedIds = MapSet(request.LockedIds, mappings);
             request.MaterialIds = MapSet(request.MaterialIds, mappings);
-            var targetConsumed = consumed.Any(p => p.Id == request.TargetId);
-            request.TargetId = targetConsumed ? result.Id : mappings.TryGetValue(request.TargetId, out var target) ? target : "";
-            if (result != null && !targetConsumed) request.MaterialIds.Add(result.Id);
-            return result;
+            request.TargetId = mappings.TryGetValue(request.TargetId, out var target) ? target : "";
         }
 
-        private static PetRecord ValidateResult(List<PetRecord> remaining, IReadOnlyList<PetRecord> parents)
+        private static PetRecord FindResult(PetInventory inventory, IReadOnlyList<PetRecord> parents, PetFusionResult fusion)
         {
-            if (remaining.Count != 1) throw Ambiguous();
-            var result = remaining[0];
-            if (!result.Recognized || result.Tier < parents.Max(p => p.Tier) ||
+            var result = inventory.Pets.SingleOrDefault(p => p.Id == fusion.Id);
+            if (result == null || !result.Recognized || result.Tier != fusion.Tier ||
+                !string.Equals(result.Species, fusion.Species, StringComparison.OrdinalIgnoreCase) ||
+                result.Tier < parents.Max(p => p.Tier) ||
                 !PetProtection.ResultSpecies(parents).Contains(result.Species, StringComparer.OrdinalIgnoreCase))
-                throw new InvalidOperationException("Inventory change does not match the requested fusion.");
+                throw new InvalidOperationException("Pet " + fusion.Id + " from the fusion reply does not match the refreshed inventory.");
             return result;
         }
 

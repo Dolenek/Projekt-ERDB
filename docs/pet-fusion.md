@@ -45,9 +45,11 @@ the live protocol through the engine's shared send lane and minimum command gap.
 Before the first fusion, inventory is reloaded and selections are reconciled.
 The live success reply is recognized by its owner-matched pets heading, `You have
 got a new pet!`, result ID and tier; the reply need not contain the word fusion.
-After each recognized fusion reply, all pages are reloaded. The expected surviving
-fingerprints, count delta, result tier and possible species must agree before the
-next step is planned. IDs can change for both the result and surviving pets.
+After each recognized fusion reply, all pages are reloaded. The result ID, species
+and tier from the reply identify the new pet before survivor fingerprints are matched.
+This keeps a new pet separate from surviving pets with identical stats and skills.
+The inventory count and surviving fingerprints must agree before the next step
+is planned. Surviving pets may receive new IDs.
 
 Fusion is excluded from blind resend in `DiscordCommandSendPolicy`. Missing or
 unrecognized replies, unexpected inventory changes and ambiguous identity stop the

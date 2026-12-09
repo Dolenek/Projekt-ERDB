@@ -74,7 +74,10 @@ public sealed class DiscordPetGatewayTests
     public async Task RecognizedFusionReplyAllowsInventoryReconciliation()
     {
         var client = new FakePetChatClient { Current = new("1", "examplepetowner — pets\nYou have got a new pet!\nID: J\nCat — TIER VI\nFast [F]\nHappy [F]", "EPIC RPG") };
-        await Gateway(client).FuseAsync(new PetFusionStep { Parents = new[] { Pet("A"), Pet("B") } });
+        var result = await Gateway(client).FuseAsync(new PetFusionStep { Parents = new[] { Pet("A"), Pet("B") } });
+        Assert.Equal("J", result.Id);
+        Assert.Equal("Cat", result.Species);
+        Assert.Equal(6, result.Tier);
     }
 
     private static DiscordPetGateway Gateway(FakePetChatClient client) => new(client,

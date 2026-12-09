@@ -44,11 +44,13 @@ namespace EpicRPGBot.UI.Pets
             return new PetInventory { Owner = first.Owner, Pets = collected, Complete = true };
         }
 
-        public async Task FuseAsync(PetFusionStep step)
+        public async Task<PetFusionResult> FuseAsync(PetFusionStep step)
         {
             var reply = await SendCheckedAsync(step.Command, CancellationToken.None);
-            if (!PetFusionReplyParser.IsSuccess(reply.Text, _owner))
+            var result = PetFusionReplyParser.Parse(reply.Text, _owner);
+            if (result == null)
                 throw new InvalidOperationException("Unrecognized fusion reply. No retry was sent; inspect Discord before continuing.");
+            return result;
         }
 
         private async Task ReadOwnerAsync(CancellationToken token)

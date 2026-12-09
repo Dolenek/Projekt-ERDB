@@ -77,11 +77,7 @@ namespace EpicRPGBot.UI
                 return;
             }
 
-            if (msg.IndexOf("TEST", StringComparison.OrdinalIgnoreCase) >= 0)
-            {
-                _ = SendAndEmitAsync("I hear you: " + DateTime.Now);
-            }
-            else if (msg.IndexOf("BOT HELP", StringComparison.OrdinalIgnoreCase) >= 0)
+            if (msg.IndexOf("BOT HELP", StringComparison.OrdinalIgnoreCase) >= 0)
             {
                 _ = SendAndEmitAsync("Change work - chop / axe / bowsaw / chainsaw ");
                 _ = SendAndEmitAsync("Change farm - farm / potato / carrot / bread");

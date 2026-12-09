@@ -39,9 +39,9 @@ namespace EpicRPGBot.UI.Pets
                 cancellationToken.ThrowIfCancellationRequested();
                 report(step.Command);
                 // Stop is a boundary request. Never cancel observation of an already sent fusion.
-                await _gateway.FuseAsync(step);
+                var fusion = await _gateway.FuseAsync(step);
                 refreshed = await _gateway.LoadAsync(CancellationToken.None);
-                var result = PetIdentityMapper.Remap(inventory, refreshed, request, step.Parents);
+                var result = PetIdentityMapper.ReconcileFusion(inventory, refreshed, request, step.Parents, fusion);
                 inventory = refreshed;
                 onInventory(inventory);
                 report("Result: " + result.Id + " " + result.Species + " tier " + result.Tier);
