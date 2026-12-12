@@ -2,7 +2,7 @@ param(
     [Parameter(Mandatory = $true)]
     [int]$RootProcessId,
     [Parameter(Mandatory = $true)]
-    [ValidateSet(1, 3, 5)]
+    [ValidateSet(1, 2, 3, 5)]
     [int]$AccountCount,
     [ValidateRange(1, 300)]
     [int]$Samples = 30,
@@ -35,18 +35,26 @@ if (-not (Get-Process -Id $RootProcessId -ErrorAction SilentlyContinue)) {
     throw "Process $RootProcessId is not running."
 }
 
-$measurements = for ($sample = 1; $sample -le $Samples; $sample++) {
+$measurements = @(for ($sample = 1; $sample -le $Samples; $sample++) {
     $processIds = Get-DescendantProcessIds -ParentProcessId $RootProcessId
     $processes = Get-Process -Id ([int[]]$processIds) -ErrorAction SilentlyContinue
+    $ui = $processes | Where-Object Id -eq $RootProcessId
+    if (!$ui) { throw "Process $RootProcessId exited during measurement." }
     $webViewProcesses = @($processes | Where-Object ProcessName -eq 'msedgewebview2')
     $workingSetMb = ($processes | Measure-Object WorkingSet64 -Sum).Sum / 1MB
     $webViewWorkingSetMb = ($webViewProcesses | Measure-Object WorkingSet64 -Sum).Sum / 1MB
+    $privateMb = ($processes | Measure-Object PrivateMemorySize64 -Sum).Sum / 1MB
+    $webViewPrivateMb = ($webViewProcesses | Measure-Object PrivateMemorySize64 -Sum).Sum / 1MB
 
     [pscustomobject]@{
         Timestamp = Get-Date -Format 'o'
         AccountCount = $AccountCount
         TotalWorkingSetMB = [math]::Round($workingSetMb, 1)
+        UIWorkingSetMB = [math]::Round($ui.WorkingSet64 / 1MB, 1)
         WebViewWorkingSetMB = [math]::Round($webViewWorkingSetMb, 1)
+        TotalPrivateMB = [math]::Round($privateMb, 1)
+        UIPrivateMB = [math]::Round($ui.PrivateMemorySize64 / 1MB, 1)
+        WebViewPrivateMB = [math]::Round($webViewPrivateMb, 1)
         RelatedProcessCount = @($processes).Count
         WebViewProcessCount = $webViewProcesses.Count
     }
@@ -54,19 +62,21 @@ $measurements = for ($sample = 1; $sample -le $Samples; $sample++) {
     if ($sample -lt $Samples) {
         Start-Sleep -Milliseconds $IntervalMilliseconds
     }
-}
+})
 
-$summary = [pscustomobject]@{
+$summary = [ordered]@{
     AccountCount = $AccountCount
     Samples = $Samples
-    AverageTotalWorkingSetMB = [math]::Round(($measurements.TotalWorkingSetMB | Measure-Object -Average).Average, 1)
-    PeakTotalWorkingSetMB = [math]::Round(($measurements.TotalWorkingSetMB | Measure-Object -Maximum).Maximum, 1)
-    AverageWebViewWorkingSetMB = [math]::Round(($measurements.WebViewWorkingSetMB | Measure-Object -Average).Average, 1)
-    PeakWebViewWorkingSetMB = [math]::Round(($measurements.WebViewWorkingSetMB | Measure-Object -Maximum).Maximum, 1)
+}
+foreach ($metric in 'TotalWorkingSetMB', 'UIWorkingSetMB', 'WebViewWorkingSetMB',
+                     'TotalPrivateMB', 'UIPrivateMB', 'WebViewPrivateMB', 'WebViewProcessCount') {
+    $stats = $measurements | Measure-Object -Property $metric -Average -Maximum
+    $summary["Average$metric"] = [math]::Round($stats.Average, 1)
+    $summary["Peak$metric"] = $stats.Maximum
 }
 
 if ($OutputPath) {
     $measurements | Export-Csv -LiteralPath $OutputPath -NoTypeInformation -Encoding UTF8
 }
 
-$summary
+[pscustomobject]$summary

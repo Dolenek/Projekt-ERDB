@@ -11,6 +11,33 @@ namespace EpicRPGBot.UI.Services
 {
     public sealed partial class DiscordWebViewSession
     {
+        private bool _memoryTargetUnsupported;
+
+        internal void RefreshWindowMemoryTarget()
+        {
+            var view = _lifecycle.Current;
+            if (!_disposed && _lifecycle.IsSelected && view?.CoreWebView2 != null)
+                ApplyMemoryTarget(view, true);
+        }
+
+        private void ApplyMemoryTarget(WebView2 webView, bool selected)
+        {
+            if (_memoryTargetUnsupported) return;
+            try
+            {
+                var foreground = selected && Window.GetWindow(_backgroundParking)?.WindowState != WindowState.Minimized;
+                webView.CoreWebView2.MemoryUsageTargetLevel = foreground
+                    ? CoreWebView2MemoryUsageTargetLevel.Normal
+                    : CoreWebView2MemoryUsageTargetLevel.Low;
+            }
+            catch (Exception ex)
+            {
+                // Older runtimes may lack this API. Background work must continue.
+                _memoryTargetUnsupported = ex is NotImplementedException || ex is NotSupportedException;
+                Warning?.Invoke("Could not set WebView2 memory target: " + ex.Message);
+            }
+        }
+
         private async Task InitializeWebViewAsync(
             WebView2 webView,
             string destination,
@@ -38,8 +65,15 @@ namespace EpicRPGBot.UI.Services
                 return;
             }
 
+            // Only a retained Player has no demand. Active Discord sessions need
+            // browser timers and layout even when parked outside the window.
+            webView.Visibility = _lifecycle.HasDemand ? Visibility.Visible : Visibility.Hidden;
+            var showInHost = _lifecycle.IsSelected && _host.IsLoaded;
+            if (showInHost ? ReferenceEquals(_host.Content, webView) : _backgroundParking.Children.Contains(webView))
+                return;
+
             DetachWebViewFromHost(webView);
-            if (_lifecycle.IsSelected && _host.IsLoaded)
+            if (showInHost)
             {
                 _host.Content = webView;
             }

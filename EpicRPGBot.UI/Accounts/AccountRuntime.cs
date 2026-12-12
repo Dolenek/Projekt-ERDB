@@ -108,6 +108,7 @@ namespace EpicRPGBot.UI.Accounts
         {
             var session = DiscordWebViewSession.Create(host, hosts.BackgroundParking, role, initialUrl,
                 telemetry, accountId, profileName, out client);
+            session.Warning = message => Log.Warning("[browser] " + role + ": " + message);
             client.CommandPause = CommandPause;
             return session;
         }

@@ -266,7 +266,7 @@
                       Background="{StaticResource AppBackgroundBrush}"
                       ClipToBounds="True">
                     <Grid x:Name="BackgroundBrowserParking"
-                          Width="1600" Height="900"
+                          Width="1152" Height="648"
                           Margin="-2000,0,0,0"
                           HorizontalAlignment="Left" VerticalAlignment="Top"
                           IsHitTestVisible="False"/>

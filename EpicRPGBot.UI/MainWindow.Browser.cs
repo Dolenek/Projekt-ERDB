@@ -11,6 +11,7 @@ namespace EpicRPGBot.UI
 {
     public partial class MainWindow
     {
+        private bool _releasingAccountBrowser;
         private bool _browserSessionsInitialized { get => CurrentAccount.BrowserSessionsInitialized; set => CurrentAccount.BrowserSessionsInitialized = value; }
         private int _browserSelectionVersion { get => CurrentAccount.BrowserSelectionVersion; set => CurrentAccount.BrowserSelectionVersion = value; }
         private DiscordWebViewSession _selectedBrowserSession { get => CurrentAccount.SelectedBrowserSession; set => CurrentAccount.SelectedBrowserSession = value; }
@@ -43,7 +44,8 @@ namespace EpicRPGBot.UI
             object sender,
             SelectionChangedEventArgs e)
         {
-            if (_activeAccountRuntime == null || !_browserSessionsInitialized || !ReferenceEquals(e.Source, BrowserTabs))
+            if (_releasingAccountBrowser || _activeAccountRuntime == null ||
+                !_activeAccountRuntime.BrowserSessionsInitialized || !ReferenceEquals(e.Source, BrowserTabs))
             {
                 return;
             }
@@ -65,28 +67,23 @@ namespace EpicRPGBot.UI
 
             if (previousSession != null && !ReferenceEquals(previousSession, nextSession))
             {
-                await SetSelectedDemandSafeAsync(previousSession, false);
+                await SetSelectedDemandSafeAsync(previousSession, false,
+                    retainPlayer: ReferenceEquals(previousSession, _playerWebViewSession));
             }
 
-            if (nextSession == null)
+            if (nextSession == null || selectionVersion != _browserSelectionVersion ||
+                !ReferenceEquals(CurrentAccount, _activeAccountRuntime))
             {
                 return false;
             }
 
             if (!await SetSelectedDemandSafeAsync(nextSession, true)) return false;
-            ReconcileMessagePolling();
-            if (!ReferenceEquals(CurrentAccount, _activeAccountRuntime))
-            {
-                await SetSelectedDemandSafeAsync(nextSession, false);
+            // A newer selection owns deselection, including any Player retention.
+            if (selectionVersion != _browserSelectionVersion ||
+                !ReferenceEquals(CurrentAccount, _activeAccountRuntime))
                 return false;
-            }
-            if (selectionVersion != _browserSelectionVersion &&
-                !ReferenceEquals(nextSession, GetBrowserSession(BrowserTabs.SelectedItem as TabItem)))
-            {
-                await SetSelectedDemandSafeAsync(nextSession, false);
-                return false;
-            }
 
+            ReconcileMessagePolling();
             SetDiscordStatus("Ready", "SuccessBrush");
             if (ReferenceEquals(CurrentAccount, _activeAccountRuntime))
                 InitHint.Visibility = Visibility.Collapsed;
@@ -95,13 +92,15 @@ namespace EpicRPGBot.UI
 
         private async Task<bool> SetSelectedDemandSafeAsync(
             DiscordWebViewSession session,
-            bool isSelected)
+            bool isSelected,
+            bool retainPlayer = false)
         {
             try
             {
-                await session.SetDemandAsync(
-                    DiscordWebViewActivityReason.Selected,
-                    isSelected);
+                if (retainPlayer)
+                    await session.DeselectPlayerAsync();
+                else
+                    await session.SetDemandAsync(DiscordWebViewActivityReason.Selected, isSelected);
                 return true;
             }
             catch (Exception ex)
@@ -200,6 +199,8 @@ namespace EpicRPGBot.UI
         private async Task SelectPlayerTabAsync(AccountRuntime runtime, CancellationToken cancellationToken)
         {
             await ActivateAccountAsync(runtime);
+            if (_releasingAccountBrowser || !ReferenceEquals(runtime, _activeAccountRuntime))
+                throw new OperationCanceledException("Account selection changed.");
             using (UseAccount(runtime))
             {
                 SelectPlayerTab();

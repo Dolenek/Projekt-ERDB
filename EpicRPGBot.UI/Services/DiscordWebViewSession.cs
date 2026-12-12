@@ -37,12 +37,14 @@ namespace EpicRPGBot.UI.Services
                 webView => webView.CoreWebView2 != null,
                 ReadCurrentUrl,
                 ReleaseWebView,
-                initialUrlProvider);
+                initialUrlProvider,
+                ApplyMemoryTarget);
             _host.Loaded += OnHostLoaded;
             ShowHostMessage("Discord tab is inactive.", Brushes.Gray);
         }
 
         public bool IsActive => _lifecycle.Current != null && _chatClient.IsReady;
+        internal Action<string> Warning { get; set; }
 
         public static DiscordWebViewSession Create(
             ContentControl host,
@@ -114,10 +116,20 @@ namespace EpicRPGBot.UI.Services
                 chatClient);
         }
 
-        public async Task SetDemandAsync(
+        public Task SetDemandAsync(
             DiscordWebViewActivityReason reason,
             bool isRequired,
             CancellationToken cancellationToken = default)
+            => SetDemandCoreAsync(reason, isRequired, cancellationToken, false);
+
+        internal Task DeselectPlayerAsync()
+            => SetDemandCoreAsync(DiscordWebViewActivityReason.Selected, false, default, true);
+
+        private async Task SetDemandCoreAsync(
+            DiscordWebViewActivityReason reason,
+            bool isRequired,
+            CancellationToken cancellationToken,
+            bool retainWhenIdle)
         {
             ThrowIfDisposed();
             if (isRequired && !IsActive)
@@ -127,7 +139,7 @@ namespace EpicRPGBot.UI.Services
 
             try
             {
-                await _lifecycle.SetDemandAsync(reason, isRequired, cancellationToken);
+                await _lifecycle.SetDemandAsync(reason, isRequired, cancellationToken, retainWhenIdle);
                 RefreshPlacementAndStatus();
             }
             catch (Exception ex)

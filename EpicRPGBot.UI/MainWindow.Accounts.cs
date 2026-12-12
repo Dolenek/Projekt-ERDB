@@ -159,12 +159,25 @@ namespace EpicRPGBot.UI
 
         private async Task ReleaseSelectedAccountBrowserAsync(AccountRuntime runtime)
         {
-            if (runtime.SelectedBrowserSession == null) return;
-            using (UseAccount(runtime))
+            _releasingAccountBrowser = true;
+            try
             {
-                await SetSelectedDemandSafeAsync(runtime.SelectedBrowserSession, false);
-                runtime.SelectedBrowserSession = null;
-                ReconcileMessagePolling();
+                using (UseAccount(runtime))
+                {
+                    ++runtime.BrowserSelectionVersion;
+                    var selected = runtime.SelectedBrowserSession;
+                    runtime.SelectedBrowserSession = null;
+                    ReconcileMessagePolling();
+                    if (selected != null && !ReferenceEquals(selected, runtime.PlayerWebViewSession))
+                        await SetSelectedDemandSafeAsync(selected, false);
+
+                    // Also evict a previously parked Player before activating another profile.
+                    await SetSelectedDemandSafeAsync(runtime.PlayerWebViewSession, false);
+                }
+            }
+            finally
+            {
+                _releasingAccountBrowser = false;
             }
         }
 

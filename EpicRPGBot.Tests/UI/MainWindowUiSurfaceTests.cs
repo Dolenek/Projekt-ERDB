@@ -44,7 +44,12 @@ public sealed class MainWindowUiSurfaceTests
         var hostNames = new[] { "PlayerWeb", "Web", "GuildWeb", "DungeonWeb", "DuelWeb" };
 
         Assert.Equal("BrowserTabs_SelectionChanged", browserTabs.Attribute("SelectionChanged")?.Value);
-        Assert.Equal("Grid", GetNamedElement(document, "BackgroundBrowserParking").Name.LocalName);
+        var parking = GetNamedElement(document, "BackgroundBrowserParking");
+        Assert.Equal("Grid", parking.Name.LocalName);
+        Assert.Equal("1152", (string?)parking.Attribute("Width"));
+        Assert.Equal("648", (string?)parking.Attribute("Height"));
+        Assert.Equal("Visible", (string?)parking.Attribute("Visibility") ?? "Visible");
+        Assert.Equal("MainWindow_StateChanged", (string?)document.Root!.Attribute("StateChanged"));
         Assert.All(hostNames, name =>
             Assert.Equal("ContentControl", GetNamedElement(document, name).Name.LocalName));
         Assert.DoesNotContain(document.Descendants(), element => element.Name.LocalName == "WebView2");

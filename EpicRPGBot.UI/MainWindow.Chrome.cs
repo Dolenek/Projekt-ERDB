@@ -40,6 +40,7 @@ namespace EpicRPGBot.UI
 
         private void MainWindow_StateChanged(object sender, EventArgs e)
         {
+            _activeAccountRuntime?.SelectedBrowserSession?.RefreshWindowMemoryTarget();
             if (MaximizeRestoreBtn != null)
             {
                 MaximizeRestoreBtn.Content = WindowState == WindowState.Maximized ? "\uE923" : "\uE922";

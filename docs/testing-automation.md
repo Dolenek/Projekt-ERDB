@@ -38,10 +38,11 @@ Native app tools:
 
 Memory verification:
 
-- Start the intended 1, 3, or 5 accounts and leave them running until browser activity settles.
-- Run `tools/Measure-MultiAccountMemory.ps1 -RootProcessId <pid> -AccountCount <1|3|5>`.
-- The result reports average and peak working set for the UI process tree and its WebView2 subset. Use `-OutputPath` to retain all samples as CSV.
-- Repeat the same sample after rapid account switching to detect retained renderer processes or a rising steady-state working set.
+- Compare Release builds on the same machine and WebView2 runtime with the same accounts, channels, window size and automation. For the common workload use two or three accounts, each with a running engine and Guild watcher. Wait for activity to settle.
+- Run `tools/Measure-MultiAccountMemory.ps1 -RootProcessId <pid> -AccountCount <1|2|3|5>`. Account count labels the run. Use `-OutputPath` to retain all samples as CSV.
+- Compare average and peak working set, private bytes and WebView2 process counts. The totals cover the process tree, with separate figures for the UI root and the WebView2 subset. Working sets can count shared pages more than once. Private bytes measure committed private memory, including pages that may be on disk.
+- Measure with Player selected, with Bot selected during the five-minute retention period, and again after expiration. Compare equivalent phases separately. Check that background monitoring still detects messages and that switching accounts releases the previous Player.
+- For 50 Bot-to-Player returns within the retention period, time from selection until the expected channel and its messages are visible. Exclude first loads. Target at least 48 returns within one second. Check that a draft and scroll position survive and that repeated switches do not accumulate renderers.
 
 WebView tools require the stable account id shown in the title-bar account
 tooltip. This keeps Bot targets unambiguous when several accounts are active.
